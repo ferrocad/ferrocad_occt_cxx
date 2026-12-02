@@ -1,0 +1,1871 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-02",
+  "about": {
+    "title": "CAD projects using OCCT bindings",
+    "purpose": "Map the crates in occt-crates.json to the projects that use them, with the evidence for each link.",
+    "caveat": "A project appears here only when a public issue, pull request, manifest, or maintainer document shows OCCT use. The 'uses' array references crate ids in occt-crates.json; 'uses_other' references non-Rust binding ids. Watchlist entries use OCCT but the exact crate or binding was not identified.",
+    "scope": "Projects that consume a catalogued Rust or Rust/WASM OCCT binding. Project-local C/C++ layers that are not published for reuse are out of scope."
+  },
+  "methodology": {
+    "confidence_levels": {
+      "documented": "The project's own manifest, README, changelog, or a maintainer document records the dependency.",
+      "observed": "A public issue or pull request shows the dependency or use, such as a migration PR or a dependabot update.",
+      "inferred": "The repository description or an issue title names OCCT/Rust, but the exact crate or dependency was not read.",
+      "unverified": "A search hit only; do not rely on it until a maintainer checks it."
+    },
+    "refresh": "GITHUB_TOKEN=... python3 tools/occt_crates.py --refresh",
+    "numeric_popularity": "Stars and last-push dates are null until the refresh runs; the mapping and confidence fields are curated and are not overwritten.",
+    "exclusion": [
+      "Pure-Rust CAD applications with no OCCT dependency, such as SolidCraft (which used truck and later migrated to solidcore)."
+    ]
+  },
+  "projects": [
+    {
+      "id": "ferrocad",
+      "name": "FerroCAD",
+      "repository": "https://github.com/ferrocad/ferrocad",
+      "language": [
+        "Rust",
+        "Python"
+      ],
+      "kind": "application",
+      "uses": [
+        "ferrocad_occt_cxx",
+        "ferrocad_occt",
+        "ferrocad_part"
+      ],
+      "uses_other": [],
+      "occt_usage": "via-ferrocad-crates",
+      "status": "active",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "ferrocad/ferrocad",
+          "stars": 9,
+          "forks": 0,
+          "open_issues": 39,
+          "pushed_at": "2026-12-02T00:25:34Z",
+          "archived": false,
+          "default_branch": "main",
+          "license": "LGPL-2.1"
+        },
+        "qualitative": [
+          "active development through 2026",
+          "publishes ferrocad_occt and the forked sys crate",
+          "uses OCCT for parametric and sculpt editions"
+        ],
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        }
+      },
+      "confidence": "documented",
+      "evidence": [
+        {
+          "url": "https://github.com/ferrocad/ferrocad/tree/main/crates/ferrocad_occt",
+          "what": "Crate manifest and source"
+        },
+        {
+          "url": "https://github.com/ferrocad/ferrocad_occt_cxx",
+          "what": "Forked bindings used by the workspace"
+        },
+        {
+          "url": "https://github.com/ferrocad/ferrocad/issues/1",
+          "what": "Windows/MSVC Handle_T issue fixed in the fork"
+        }
+      ],
+      "notes": "The Part seam is implemented by ferrocad_occt over ferrocad_occt_cxx. FerroCAD previously used upstream opencascade-sys 0.3; the fork records the migration."
+    },
+    {
+      "id": "opencascade-rs",
+      "name": "opencascade-rs viewer and examples",
+      "repository": "https://github.com/bschwind/opencascade-rs",
+      "language": [
+        "Rust"
+      ],
+      "kind": "example-suite-and-viewer",
+      "uses": [
+        "opencascade",
+        "opencascade-sys",
+        "occt-sys",
+        "opencascade-kicad-parser"
+      ],
+      "uses_other": [],
+      "occt_usage": "via-opencascade-rs",
+      "status": "active",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "bschwind/opencascade-rs",
+          "stars": 276,
+          "forks": 83,
+          "open_issues": 65,
+          "pushed_at": "2026-11-03T12:50:57Z",
+          "archived": false,
+          "default_branch": "main",
+          "license": "LGPL-2.1"
+        },
+        "qualitative": [
+          "the reference set of Rust OCCT examples",
+          "the viewer exercises hidden-line drawing, STEP/STL export and camera interaction",
+          "public forks extend it for MSVC, text, BRep I/O and OCCT 8"
+        ],
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        }
+      },
+      "confidence": "documented",
+      "evidence": [
+        {
+          "url": "https://github.com/bschwind/opencascade-rs",
+          "what": "Repository README and workspace layout"
+        },
+        {
+          "url": "https://github.com/bschwind/opencascade-rs/blob/master/CHANGELOG.md",
+          "what": "Viewer and example history"
+        }
+      ],
+      "notes": "Examples include the bottle, keyboard case, brackets and other printed-part models. The viewer and KiCad parser are part of the same repository."
+    },
+    {
+      "id": "brepjs",
+      "name": "brepjs",
+      "homepage": "https://brepjs.dev/",
+      "repository": "https://github.com/andymai/brepjs",
+      "language": [
+        "TypeScript",
+        "JavaScript"
+      ],
+      "kind": "library-and-application",
+      "uses": [
+        "occt-wasm"
+      ],
+      "uses_other": [],
+      "occt_usage": "via-occt-wasm",
+      "status": "active",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "andymai/brepjs",
+          "stars": 152,
+          "forks": 13,
+          "open_issues": 2,
+          "pushed_at": "2026-12-02T02:17:54Z",
+          "archived": false,
+          "default_branch": "main",
+          "license": "Apache-2.0"
+        },
+        "qualitative": [
+          "occt-wasm is the default init() kernel since #1136",
+          "regular occt-wasm dependency bumps through 2026",
+          "project site at brepjs.dev"
+        ],
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        }
+      },
+      "confidence": "documented",
+      "evidence": [
+        {
+          "url": "https://brepjs.dev/",
+          "what": "Project site"
+        },
+        {
+          "url": "https://github.com/andymai/brepjs/issues/1136",
+          "what": "Migrate default init() kernel from brepjs-opencascade to occt-wasm"
+        },
+        {
+          "url": "https://github.com/andymai/brepjs/pull/2733",
+          "what": "Bump occt-wasm 5.16.0 to 5.18.1"
+        }
+      ],
+      "notes": "Uses the npm/WebAssembly package, not the Rust crate directly; both come from andymai/occt-wasm."
+    },
+    {
+      "id": "gridfinity-layout-tool",
+      "name": "gridfinity-layout-tool",
+      "repository": "https://github.com/andymai/gridfinity-layout-tool",
+      "language": [
+        "TypeScript",
+        "JavaScript"
+      ],
+      "kind": "application",
+      "uses": [
+        "occt-wasm"
+      ],
+      "uses_other": [],
+      "occt_usage": "via-occt-wasm",
+      "status": "active",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "andymai/gridfinity-layout-tool",
+          "stars": 623,
+          "forks": 56,
+          "open_issues": 4,
+          "pushed_at": "2026-12-02T07:49:09Z",
+          "archived": false,
+          "default_branch": "main",
+          "license": "AGPL-3.0"
+        },
+        "qualitative": [
+          "tracks occt-wasm npm releases",
+          "uses the wasm kernel for layout generation"
+        ],
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        }
+      },
+      "confidence": "observed",
+      "evidence": [
+        {
+          "url": "https://github.com/andymai/gridfinity-layout-tool/pull/5243",
+          "what": "Move to occt-wasm 5.18.3"
+        }
+      ],
+      "notes": "Uses the npm package rather than the Rust crate."
+    },
+    {
+      "id": "monstertruck",
+      "name": "monstertruck",
+      "repository": "https://github.com/codeandsolder/monstertruck",
+      "language": [
+        "Rust"
+      ],
+      "kind": "application",
+      "uses": [
+        "occt-wasm"
+      ],
+      "uses_other": [],
+      "occt_usage": "via-occt-wasm",
+      "status": "active",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "codeandsolder/monstertruck",
+          "stars": 0,
+          "forks": 0,
+          "open_issues": 23,
+          "pushed_at": "2026-12-02T10:15:58Z",
+          "archived": false,
+          "default_branch": "master",
+          "license": "Apache-2.0"
+        },
+        "qualitative": [
+          "regular cargo updates of the occt-wasm crate",
+          "uses OCCT-WASM validation bindings for exact reference checks"
+        ],
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        }
+      },
+      "confidence": "observed",
+      "evidence": [
+        {
+          "url": "https://github.com/codeandsolder/monstertruck/pull/156",
+          "what": "Update Rust crate occt-wasm to v7.2.2"
+        },
+        {
+          "url": "https://github.com/codeandsolder/monstertruck/pull/280",
+          "what": "Add OCCT-WASM validation bindings"
+        }
+      ],
+      "notes": "Cargo dependency on the occt-wasm crate."
+    },
+    {
+      "id": "step-redox",
+      "name": "step-redox",
+      "repository": "https://github.com/codeandsolder/step-redox",
+      "language": [
+        "Rust"
+      ],
+      "kind": "application",
+      "uses": [
+        "occt-wasm"
+      ],
+      "uses_other": [],
+      "occt_usage": "via-occt-wasm",
+      "status": "archived",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "codeandsolder/step-redox",
+          "stars": 0,
+          "forks": 0,
+          "open_issues": 0,
+          "pushed_at": "2026-11-16T21:54:32Z",
+          "archived": true,
+          "default_branch": "main",
+          "license": "Apache-2.0"
+        },
+        "qualitative": [
+          "cargo dependency on occt-wasm"
+        ],
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        }
+      },
+      "confidence": "observed",
+      "evidence": [
+        {
+          "url": "https://github.com/codeandsolder/step-redox/pull/110",
+          "what": "Update Rust crate occt-wasm to v7.2.1"
+        }
+      ],
+      "notes": "Cargo dependency on the occt-wasm crate."
+    },
+    {
+      "id": "mesh-organiser",
+      "name": "mesh-organiser",
+      "repository": "https://github.com/Tanguille/mesh-organiser",
+      "language": [
+        "Rust"
+      ],
+      "kind": "application",
+      "uses": [
+        "cadrum"
+      ],
+      "uses_other": [],
+      "occt_usage": "via-cadrum",
+      "status": "active",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "Tanguille/mesh-organiser",
+          "stars": 3,
+          "forks": 0,
+          "open_issues": 7,
+          "pushed_at": "2026-12-02T07:03:30Z",
+          "archived": false,
+          "default_branch": "main",
+          "license": "GPL-3.0"
+        },
+        "qualitative": [
+          "uses cadrum's prebuilt OCCT for STEP support",
+          "renovate/dependabot activity in 2026"
+        ],
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        }
+      },
+      "confidence": "observed",
+      "evidence": [
+        {
+          "url": "https://github.com/Tanguille/mesh-organiser/pull/208",
+          "what": "refactor(step): use cadrum (prebuilt OCCT) for STEP support"
+        }
+      ],
+      "notes": "This is a clear example of cadrum being consumed as a library rather than as an end-user application."
+    },
+    {
+      "id": "scratchcad",
+      "name": "ScratchCAD",
+      "repository": "https://github.com/scratchcad/scratchcad",
+      "language": [
+        "Rust",
+        "Rhai"
+      ],
+      "kind": "application-and-library",
+      "uses": [
+        "scratchcad-occt-sys",
+        "scratchcad-occt-rhai"
+      ],
+      "uses_other": [],
+      "occt_usage": "via-scratchcad-crates",
+      "status": "archived",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "scratchcad/scratchcad",
+          "stars": 4,
+          "forks": 0,
+          "open_issues": 15,
+          "pushed_at": "2026-11-11T22:00:31Z",
+          "archived": true,
+          "default_branch": "main",
+          "license": "Apache-2.0"
+        },
+        "qualitative": [
+          "repository archived on GitHub",
+          "scratchcad-occt-sys remains published on crates.io (0.4.0)",
+          "scratchcad-occt-rhai was not found on crates.io"
+        ],
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        }
+      },
+      "confidence": "documented",
+      "evidence": [
+        {
+          "url": "https://github.com/scratchcad/scratchcad/pull/39",
+          "what": "Crate consolidation, licensing and publication"
+        },
+        {
+          "url": "https://github.com/scratchcad/scratchcad/issues/48",
+          "what": "Public OCCT boolean behaviour bug"
+        }
+      ],
+      "notes": "The repository keeps a Rust server and both OCCT crates in one workspace. The sys crate builds OCCT from the in-repo CMake project; the Rhai crate exposes the scripting API."
+    },
+    {
+      "id": "cadara",
+      "name": "Cadara",
+      "repository": "https://github.com/maximmaxim345/cadara",
+      "language": [
+        "Rust"
+      ],
+      "kind": "application",
+      "uses": [
+        "opencascade-sys"
+      ],
+      "uses_other": [],
+      "occt_usage": "via-opencascade-sys",
+      "status": "unknown",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "maximmaxim345/cadara",
+          "stars": 20,
+          "forks": 2,
+          "open_issues": 13,
+          "pushed_at": "2026-09-07T16:06:40Z",
+          "archived": false,
+          "default_branch": "main",
+          "license": "AGPL-3.0"
+        },
+        "qualitative": [
+          "direct dependabot/rework PRs against opencascade-sys",
+          "uses a debug build of OpenCASCADE by default"
+        ],
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        }
+      },
+      "confidence": "observed",
+      "evidence": [
+        {
+          "url": "https://github.com/maximmaxim345/cadara/pull/95",
+          "what": "build(opencascade-sys): use debug builds of OpenCASCADE by default"
+        },
+        {
+          "url": "https://github.com/maximmaxim345/cadara/pull/13",
+          "what": "build(opencascade-sys): rework the OpenCASCADE build process"
+        }
+      ],
+      "notes": "The exact project status and current dependency version were not read; the pull requests prove use."
+    },
+    {
+      "id": "anvil",
+      "name": "Anvil",
+      "repository": "https://github.com/paramatrix-dev/anvil",
+      "language": [
+        "Rust"
+      ],
+      "kind": "application",
+      "uses": [
+        "opencascade-sys"
+      ],
+      "uses_other": [],
+      "occt_usage": "via-opencascade-sys",
+      "status": "unknown",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "paramatrix-dev/anvil",
+          "stars": 49,
+          "forks": 2,
+          "open_issues": 2,
+          "pushed_at": "2025-07-09T18:20:16Z",
+          "archived": false,
+          "default_branch": "main",
+          "license": "LGPL-2.1"
+        },
+        "qualitative": [
+          "moved to a git dependency on opencascade-sys",
+          "meshing work in 2025"
+        ],
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        }
+      },
+      "confidence": "observed",
+      "evidence": [
+        {
+          "url": "https://github.com/paramatrix-dev/anvil/pull/13",
+          "what": "Move to git opencascade-sys"
+        },
+        {
+          "url": "https://github.com/paramatrix-dev/anvil/pull/16",
+          "what": "Meshing work"
+        }
+      ],
+      "notes": "The project is an example of consuming opencascade-sys directly from git when a published version lags."
+    },
+    {
+      "id": "simple-image-converter",
+      "name": "SimpleImageConverter",
+      "repository": "https://github.com/BelongaGezza/SimpleImageConverter",
+      "language": [
+        "Rust"
+      ],
+      "kind": "utility",
+      "uses": [
+        "opencascade-sys"
+      ],
+      "uses_other": [],
+      "occt_usage": "via-opencascade-sys",
+      "status": "unknown",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "BelongaGezza/SimpleImageConverter",
+          "stars": 0,
+          "forks": 0,
+          "open_issues": 5,
+          "pushed_at": "2026-12-01T03:43:19Z",
+          "archived": false,
+          "default_branch": "main",
+          "license": "NOASSERTION"
+        },
+        "qualitative": [
+          "dependabot keeps opencascade-sys current"
+        ],
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        }
+      },
+      "confidence": "observed",
+      "evidence": [
+        {
+          "url": "https://github.com/BelongaGezza/SimpleImageConverter/pull/22",
+          "what": "Dependabot update from opencascade-sys 0.2 to 0.3"
+        }
+      ],
+      "notes": "Included as a non-CAD downstream consumer, which is useful evidence that the binding has uses beyond modelling applications."
+    },
+    {
+      "id": "ductile",
+      "name": "Ductile",
+      "repository": "https://github.com/Tomakase/Ductile",
+      "language": [
+        "Rust"
+      ],
+      "kind": "application",
+      "uses": [
+        "occt-sys"
+      ],
+      "uses_other": [],
+      "occt_usage": "via-occt-sys",
+      "status": "active",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "Tomakase/Ductile",
+          "stars": 9,
+          "forks": 0,
+          "open_issues": 1,
+          "pushed_at": "2026-07-13T10:15:05Z",
+          "archived": false
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": [
+          "Cargo dependency `occt-sys = \"0.6\"`",
+          "Rust + gpui desktop UI"
+        ]
+      },
+      "confidence": "documented",
+      "evidence": [
+        {
+          "url": "https://github.com/Tomakase/Ductile/blob/main/crates/occt-bridge/Cargo.toml",
+          "what": "Depends on occt-sys 0.6"
+        }
+      ],
+      "notes": "gpui-based direct-modelling app. Its `crates/occt-bridge` is an in-tree CXX layer over `occt-sys`, unrelated to the source-only `occt-bridge` entry."
+    },
+    {
+      "id": "musubicad",
+      "name": "MusubiCAD",
+      "repository": "https://github.com/rsasaki0109/MusubiCAD",
+      "language": [
+        "Rust"
+      ],
+      "kind": "application",
+      "uses": [
+        "cadrum"
+      ],
+      "uses_other": [],
+      "occt_usage": "via-cadrum",
+      "status": "active",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "rsasaki0109/MusubiCAD",
+          "stars": 9,
+          "forks": 1,
+          "open_issues": 3,
+          "pushed_at": "2026-10-19T11:18:25Z",
+          "archived": false
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": [
+          "pins cadrum 0.8.5",
+          "AI-native parametric CAD workspace"
+        ]
+      },
+      "confidence": "documented",
+      "evidence": [
+        {
+          "url": "https://github.com/rsasaki0109/MusubiCAD/blob/main/modules/kernel-occt/Cargo.toml",
+          "what": "Pins cadrum = 0.8.5 and builds its own cxx bridge"
+        }
+      ],
+      "notes": "`modules/kernel-occt` pins `cadrum = \"=0.8.5\"` with default features off, then adds a small in-tree cxx bridge on cadrum's headers."
+    },
+    {
+      "id": "fission180",
+      "name": "Fission 180",
+      "repository": "https://github.com/1hp-left/Fission180",
+      "language": [
+        "Rust"
+      ],
+      "kind": "application",
+      "uses": [
+        "cadrum"
+      ],
+      "uses_other": [],
+      "occt_usage": "via-cadrum",
+      "status": "active",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "1hp-left/Fission180",
+          "stars": 2,
+          "forks": 0,
+          "open_issues": 0,
+          "pushed_at": "2026-10-21T12:02:15Z",
+          "archived": false
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": [
+          "pins cadrum 0.9.0",
+          "Fusion 360-style desktop UI in Rust"
+        ]
+      },
+      "confidence": "documented",
+      "evidence": [
+        {
+          "url": "https://github.com/1hp-left/Fission180/blob/main/crates/openfusion-core/Cargo.toml",
+          "what": "Depends on cadrum = 0.9.0"
+        }
+      ],
+      "notes": "Windows-first Fusion-style application; `crates/openfusion-core` depends on `cadrum = \"=0.9.0\"` and the README documents OCCT as the current kernel with a proposed independent Rust path."
+    },
+    {
+      "id": "cadet",
+      "name": "cadet",
+      "repository": "https://github.com/hugodrak/cadet",
+      "language": [
+        "Rust"
+      ],
+      "kind": "application",
+      "uses": [
+        "occt-sys"
+      ],
+      "uses_other": [],
+      "occt_usage": "via-occt-sys",
+      "status": "active",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "hugodrak/cadet",
+          "stars": 1,
+          "forks": 0,
+          "open_issues": 0,
+          "pushed_at": "2026-10-27T14:33:14Z",
+          "archived": false
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": [
+          "occt-sys 7.8.1 with a static OCCT build"
+        ]
+      },
+      "confidence": "documented",
+      "evidence": [
+        {
+          "url": "https://github.com/hugodrak/cadet/blob/main/crates/cadet-kernel/Cargo.toml",
+          "what": "Depends on occt-sys 7.8.1"
+        }
+      ],
+      "notes": "`crates/cadet-kernel` depends on `occt-sys = \"7.8.1\"`; the README notes OCCT is compiled from source and linked statically on the first build."
+    },
+    {
+      "id": "parcad",
+      "name": "ParCAD",
+      "repository": "https://github.com/ierehon1905/parcad",
+      "language": [
+        "Rust",
+        "JavaScript"
+      ],
+      "kind": "application",
+      "uses": [
+        "opencascade",
+        "opencascade-sys",
+        "occt-sys"
+      ],
+      "uses_other": [],
+      "occt_usage": "vendored",
+      "status": "active",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "ierehon1905/parcad",
+          "stars": 10,
+          "forks": 2,
+          "open_issues": 1,
+          "pushed_at": "2026-12-01T18:22:21Z",
+          "archived": false
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": [
+          "vendors the bschwind crates with patches",
+          "JavaScript part descriptions over an exact B-rep kernel"
+        ]
+      },
+      "confidence": "documented",
+      "evidence": [
+        {
+          "url": "https://github.com/ierehon1905/parcad/blob/main/vendor/occt-sys/Cargo.toml",
+          "what": "Vendored occt-sys 0.2.0"
+        }
+      ],
+      "notes": "Vendors `opencascade`, `opencascade-sys` and `occt-sys` under `vendor/` and carries eight OCCT patches; `parcad-occt` statically builds the kernel. The workspace excludes the vendored crates from the default build and builds them explicitly."
+    },
+    {
+      "id": "oxide360",
+      "name": "Oxide360",
+      "repository": "https://github.com/Defanoux/Oxide360",
+      "language": [
+        "Rust"
+      ],
+      "kind": "application",
+      "uses": [
+        "opencascade",
+        "opencascade-sys"
+      ],
+      "uses_other": [],
+      "occt_usage": "vendored",
+      "status": "active",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "Defanoux/Oxide360",
+          "stars": 3,
+          "forks": 0,
+          "open_issues": 0,
+          "pushed_at": "2026-11-16T16:16:24Z",
+          "archived": false
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": [
+          "vendored opencascade-sys with OCCT 7.9 fixes",
+          "Fusion-360-style Linux modeller"
+        ]
+      },
+      "confidence": "documented",
+      "evidence": [
+        {
+          "url": "https://github.com/Defanoux/Oxide360/blob/main/Cargo.toml",
+          "what": "Path dependencies on vendor/opencascade and vendor/opencascade-sys"
+        }
+      ],
+      "notes": "Vendors `opencascade` and `opencascade-sys` under `vendor/` with small OCCT 7.9 / CMake 4 fixes, as recorded in the repository's README."
+    },
+    {
+      "id": "lerouxb-cad",
+      "name": "cad (lerouxb)",
+      "repository": "https://github.com/lerouxb/cad",
+      "language": [
+        "TypeScript"
+      ],
+      "kind": "application",
+      "uses": [
+        "occt-wasm"
+      ],
+      "uses_other": [],
+      "occt_usage": "via-occt-wasm",
+      "status": "active",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "lerouxb/cad",
+          "stars": 2,
+          "forks": 0,
+          "open_issues": 0,
+          "pushed_at": "2026-12-02T08:26:23Z",
+          "archived": false
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": [
+          "occt-wasm 5.22.2 in package.json",
+          "browser GUI over solvespace + brepjs"
+        ]
+      },
+      "confidence": "documented",
+      "evidence": [
+        {
+          "url": "https://github.com/lerouxb/cad/blob/main/package.json",
+          "what": "Pins occt-wasm 5.22.2"
+        }
+      ],
+      "notes": "Uses the npm/WASM `occt-wasm` package (5.22.2) through brepjs; OCCT runs in a Web Worker. Same distinction as brepjs: the npm package, not the Rust crate directly."
+    },
+    {
+      "id": "alphastell",
+      "name": "alphastell",
+      "repository": "https://github.com/lzpel/alphastell",
+      "language": [
+        "Rust"
+      ],
+      "kind": "application",
+      "uses": [
+        "cadrum"
+      ],
+      "uses_other": [],
+      "occt_usage": "via-cadrum",
+      "status": "active",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "lzpel/alphastell",
+          "stars": 3,
+          "forks": 1,
+          "open_issues": 7,
+          "pushed_at": "2026-11-30T07:15:07Z",
+          "archived": false
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": [
+          "built on cadrum",
+          "research code producing STEP/DAGMC B-rep solids"
+        ]
+      },
+      "confidence": "documented",
+      "evidence": [
+        {
+          "url": "https://github.com/lzpel/alphastell",
+          "what": "README: B-rep solids built on cadrum"
+        }
+      ],
+      "notes": "Stellarator blanket and coil design producing STEP and DAGMC solids; the README states it is built on cadrum."
+    },
+    {
+      "id": "cadorange",
+      "name": "cadorange",
+      "repository": "https://github.com/LAU-MARS/cadorange",
+      "language": [
+        "TypeScript"
+      ],
+      "kind": "application",
+      "uses": [],
+      "uses_other": [
+        "occt.ts"
+      ],
+      "occt_usage": "via-occt.ts",
+      "status": "active",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "LAU-MARS/cadorange",
+          "stars": 2,
+          "forks": 0,
+          "open_issues": 0,
+          "pushed_at": "2026-10-29T09:05:16Z",
+          "archived": false
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": [
+          "uses occt.ts",
+          "headless TypeScript CAD runtime"
+        ]
+      },
+      "confidence": "documented",
+      "evidence": [
+        {
+          "url": "https://github.com/LAU-MARS/cadorange",
+          "what": "README: powered by occt.ts (OCCT/WASM)"
+        },
+        {
+          "url": "https://github.com/LAU-MARS/cadorange/blob/main/package.json",
+          "what": "package.json description and dependencies"
+        }
+      ],
+      "notes": "Agent-native TypeScript CAD runtime that loads `occt.ts` for the OCCT/WASM kernel. Included as a WASM-binding consumer."
+    },
+    {
+      "id": "3dto2d",
+      "name": "3Dto2D",
+      "repository": "https://github.com/Misakago/3Dto2D",
+      "language": [
+        "JavaScript"
+      ],
+      "kind": "application",
+      "uses": [],
+      "uses_other": [
+        "opencascade.js",
+        "occt-import-js"
+      ],
+      "occt_usage": "via-opencascade.js",
+      "status": "active",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "Misakago/3Dto2D",
+          "stars": 4,
+          "forks": 1,
+          "open_issues": 0,
+          "pushed_at": "2026-10-28T01:55:47Z",
+          "archived": false
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": [
+          "opencascade.js + occt-import-js",
+          "in-browser drawing generation"
+        ]
+      },
+      "confidence": "documented",
+      "evidence": [
+        {
+          "url": "https://github.com/Misakago/3Dto2D/blob/main/package.json",
+          "what": "Pins opencascade.js 2.0.0-beta and occt-import-js 0.0.23"
+        }
+      ],
+      "notes": "Browser 3D-to-2D drawing demo: opencascade.js for exact hidden-line removal and occt-import-js for STEP/IGES/BREP tessellation."
+    },
+    {
+      "id": "tegos-cad-viewer",
+      "name": "cad-3d-viewer (tegos)",
+      "repository": "https://github.com/tegos/cad-3d-viewer",
+      "language": [
+        "TypeScript"
+      ],
+      "kind": "application",
+      "uses": [],
+      "uses_other": [
+        "occt-import-js"
+      ],
+      "occt_usage": "via-occt-import-js",
+      "status": "active",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "tegos/cad-3d-viewer",
+          "stars": 11,
+          "forks": 1,
+          "open_issues": 2,
+          "pushed_at": "2026-12-01T17:12:57Z",
+          "archived": false
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": [
+          "occt-import-js WASM",
+          "Babylon.js viewer"
+        ]
+      },
+      "confidence": "documented",
+      "evidence": [
+        {
+          "url": "https://github.com/tegos/cad-3d-viewer",
+          "what": "README: Babylon.js + occt-import-js WASM"
+        }
+      ],
+      "notes": "Backend-free browser viewer for STEP, IGES and BREP using occt-import-js for tessellation and Babylon.js for rendering."
+    }
+  ],
+  "watchlist": [
+    {
+      "id": "tscad",
+      "name": "tscad",
+      "repository": "https://github.com/LukasHechenberger/tscad",
+      "language": [
+        "Rust"
+      ],
+      "kind": "application",
+      "uses": [],
+      "uses_other": [],
+      "occt_usage": "unmapped",
+      "status": "active",
+      "confidence": "observed",
+      "evidence": [
+        {
+          "url": "https://github.com/LukasHechenberger/tscad/issues/77",
+          "what": "OpenSCAD-style modeling on a Rust/OpenCASCADE kernel"
+        }
+      ],
+      "notes": "The issue title names a Rust/OpenCASCADE kernel but not the binding crate. Needs a manifest check.",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "LukasHechenberger/tscad",
+          "stars": 3,
+          "forks": 0,
+          "open_issues": 11,
+          "pushed_at": "2026-10-12T04:05:29Z",
+          "archived": false,
+          "default_branch": "main",
+          "license": null
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": []
+      }
+    },
+    {
+      "id": "openchuckcam",
+      "name": "OpenChuckCAM",
+      "repository": "https://github.com/OpenChuckCAM/OpenChuckCAM",
+      "language": [],
+      "kind": "cam-application",
+      "uses": [],
+      "uses_other": [],
+      "occt_usage": "in-house-wrapper",
+      "status": "active",
+      "confidence": "observed",
+      "evidence": [
+        {
+          "url": "https://github.com/OpenChuckCAM/OpenChuckCAM/pull/4",
+          "what": "Decision: STEP kernel route, thin in-house wrapper over OpenCASCADE"
+        }
+      ],
+      "notes": "The project chose a thin in-house wrapper rather than an existing crate. Worth watching as a potential consumer or reference.",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "OpenChuckCAM/OpenChuckCAM",
+          "stars": 4,
+          "forks": 1,
+          "open_issues": 183,
+          "pushed_at": "2026-12-02T13:18:56Z",
+          "archived": false,
+          "default_branch": "main",
+          "license": "AGPL-3.0"
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": []
+      }
+    },
+    {
+      "id": "qoob3d",
+      "name": "qoob3d",
+      "repository": "https://github.com/COQOON-labs/qoob3d",
+      "language": [],
+      "kind": "application",
+      "uses": [],
+      "uses_other": [],
+      "occt_usage": "unmapped",
+      "status": "active",
+      "confidence": "observed",
+      "evidence": [
+        {
+          "url": "https://github.com/COQOON-labs/qoob3d/pull/2",
+          "what": "CI: cache the OCCT install by version"
+        }
+      ],
+      "notes": "The CI installs OCCT per version, but the binding crate and language were not read.",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "COQOON-labs/qoob3d",
+          "stars": 1,
+          "forks": 0,
+          "open_issues": 1,
+          "pushed_at": "2026-11-27T23:41:51Z",
+          "archived": false,
+          "default_branch": "main",
+          "license": null
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": []
+      }
+    },
+    {
+      "id": "rcad",
+      "name": "rCAD",
+      "repository": "https://github.com/JonasMerrell/cad-rust-app",
+      "language": [
+        "Rust"
+      ],
+      "kind": "application",
+      "uses": [],
+      "uses_other": [],
+      "occt_usage": "unmapped",
+      "status": "active",
+      "confidence": "inferred",
+      "evidence": [
+        {
+          "url": "https://github.com/JonasMerrell/cad-rust-app/pull/141",
+          "what": "Build with CMake 4"
+        },
+        {
+          "url": "https://github.com/JonasMerrell/cad-rust-app/pull/229",
+          "what": "README remake around the 6-axis arm"
+        }
+      ],
+      "notes": "A Rust CAD application with CMake-based native dependencies and an opencascade-sys search hit; the exact binding was not read.",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "JonasMerrell/cad-rust-app",
+          "stars": 7,
+          "forks": 0,
+          "open_issues": 2,
+          "pushed_at": "2026-12-01T20:25:29Z",
+          "archived": false,
+          "default_branch": "master",
+          "license": "AGPL-3.0"
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": []
+      }
+    },
+    {
+      "id": "openfusioncad",
+      "name": "OpenFusionCAD",
+      "repository": "https://github.com/cyborgroid/OpenFusionCAD",
+      "language": [
+        "Rust",
+        "C#"
+      ],
+      "kind": "application",
+      "uses": [],
+      "uses_other": [],
+      "occt_usage": "unmapped",
+      "status": "active",
+      "confidence": "inferred",
+      "evidence": [
+        {
+          "url": "https://github.com/cyborgroid/OpenFusionCAD/issues/1",
+          "what": "Ubuntu-native parametric CAD with a Rust kernel and C# GUI"
+        }
+      ],
+      "notes": "The architecture is split Rust kernel plus C# GUI; the OCCT binding was not identified.",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "cyborgroid/OpenFusionCAD",
+          "stars": 0,
+          "forks": 0,
+          "open_issues": 1,
+          "pushed_at": "2026-10-26T03:42:54Z",
+          "archived": false,
+          "default_branch": "main",
+          "license": null
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": []
+      }
+    },
+    {
+      "id": "tridi",
+      "name": "tridi",
+      "repository": "https://github.com/rccnroll/tridi",
+      "language": [
+        "Rust",
+        "Python"
+      ],
+      "kind": "library-and-application",
+      "uses": [],
+      "uses_other": [],
+      "occt_usage": "unmapped",
+      "status": "active",
+      "confidence": "inferred",
+      "evidence": [
+        {
+          "url": "https://github.com/rccnroll/tridi/pull/13",
+          "what": "Rust and Python library with a pip wheel that opens STEP"
+        }
+      ],
+      "notes": "STEP support in Rust and Python suggests an OCCT dependency, but the binding was not read.",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "rccnroll/tridi",
+          "stars": 3,
+          "forks": 0,
+          "open_issues": 2,
+          "pushed_at": "2026-11-27T16:11:28Z",
+          "archived": false,
+          "default_branch": "main",
+          "license": "Apache-2.0"
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": []
+      }
+    },
+    {
+      "id": "cndt",
+      "name": "cndt",
+      "repository": "https://github.com/zitlem/cndt",
+      "language": [],
+      "kind": "application",
+      "uses": [],
+      "uses_other": [],
+      "occt_usage": "direct-or-unmapped",
+      "status": "active",
+      "confidence": "observed",
+      "evidence": [
+        {
+          "url": "https://github.com/zitlem/cndt/issues/2",
+          "what": "Phase 0: read STEP files through OpenCascade"
+        }
+      ],
+      "notes": "Explicitly uses OpenCascade for STEP reading; language and binding were not read.",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "zitlem/cndt",
+          "stars": 0,
+          "forks": 0,
+          "open_issues": 0,
+          "pushed_at": "2026-12-01T02:24:00Z",
+          "archived": false,
+          "default_branch": "main",
+          "license": "AGPL-3.0"
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": []
+      }
+    },
+    {
+      "id": "mittens",
+      "name": "Mittens",
+      "repository": "https://github.com/DonSqualo/Mittens",
+      "language": [],
+      "kind": "application",
+      "uses": [],
+      "uses_other": [],
+      "occt_usage": "unmapped",
+      "status": "active",
+      "confidence": "inferred",
+      "evidence": [
+        {
+          "url": "https://github.com/DonSqualo/Mittens/issues/18",
+          "what": "CAD I/O: STL/STEP project ingestion path"
+        }
+      ],
+      "notes": "STEP/STL ingestion with an OCCT search hit; the binding was not read.",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "DonSqualo/Mittens",
+          "stars": 1,
+          "forks": 0,
+          "open_issues": 3,
+          "pushed_at": "2026-02-20T16:24:45Z",
+          "archived": false,
+          "default_branch": "master",
+          "license": null
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": []
+      }
+    },
+    {
+      "id": "cadcore",
+      "name": "cadcore",
+      "repository": "https://github.com/YATSKOVSKYI/cadcore",
+      "language": [],
+      "kind": "library",
+      "uses": [],
+      "uses_other": [],
+      "occt_usage": "unmapped",
+      "status": "active",
+      "confidence": "inferred",
+      "evidence": [
+        {
+          "url": "https://github.com/YATSKOVSKYI/cadcore/issues/2",
+          "what": "STEP export unreadable by OCCT"
+        }
+      ],
+      "notes": "The project compares its STEP output against OCCT; it may write STEP itself rather than link OCCT.",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "YATSKOVSKYI/cadcore",
+          "stars": 60,
+          "forks": 9,
+          "open_issues": 2,
+          "pushed_at": "2026-11-25T13:44:28Z",
+          "archived": false,
+          "default_branch": "master",
+          "license": "MIT"
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": []
+      }
+    },
+    {
+      "id": "stepv",
+      "name": "stepv",
+      "repository": "https://github.com/vig-os/stepv",
+      "language": [],
+      "kind": "application",
+      "uses": [],
+      "uses_other": [],
+      "occt_usage": "unmapped",
+      "status": "active",
+      "confidence": "observed",
+      "evidence": [
+        {
+          "url": "https://github.com/vig-os/stepv/issues/1",
+          "what": "Prove the kernel against a real STEP corpus (occt-wasm failed, native OCCT used)"
+        }
+      ],
+      "notes": "The project compares wasm and native OCCT on a STEP corpus. Language and binding were not read.",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "vig-os/stepv",
+          "stars": 1,
+          "forks": 0,
+          "open_issues": 106,
+          "pushed_at": "2026-11-29T10:04:34Z",
+          "archived": false,
+          "default_branch": "main",
+          "license": "Apache-2.0"
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": []
+      }
+    },
+    {
+      "id": "nexsolid-kernal",
+      "name": "NexSolid-Kernal",
+      "repository": "https://github.com/BrixLabs-Admin/NexSolid-Kernal",
+      "language": [],
+      "kind": "kernel-or-library",
+      "uses": [],
+      "uses_other": [],
+      "occt_usage": "unmapped",
+      "status": "active",
+      "confidence": "inferred",
+      "evidence": [
+        {
+          "url": "https://github.com/BrixLabs-Admin/NexSolid-Kernal/issues/13",
+          "what": "Topological naming and persistent subshape identity"
+        }
+      ],
+      "notes": "Topological naming is the same problem FerroCAD's lineage layer addresses; OCCT use is likely but the binding was not read.",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "BrixLabs-Admin/NexSolid-Kernal",
+          "stars": 1,
+          "forks": 0,
+          "open_issues": 22,
+          "pushed_at": "2026-11-28T09:10:36Z",
+          "archived": false,
+          "default_branch": "main",
+          "license": "NOASSERTION"
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": []
+      }
+    },
+    {
+      "id": "shapecraft",
+      "name": "ShapeCraft",
+      "repository": "https://github.com/jackharvest/shapecraft",
+      "language": [
+        "Rust"
+      ],
+      "kind": "application",
+      "uses": [],
+      "uses_other": [],
+      "occt_usage": "in-house-wrapper",
+      "status": "active",
+      "confidence": "documented",
+      "evidence": [
+        {
+          "url": "https://github.com/jackharvest/shapecraft",
+          "what": "Repository"
+        },
+        {
+          "url": "https://github.com/jackharvest/shapecraft/blob/main/crates/kernel-occt/Cargo.toml",
+          "what": "shapecraft-kernel-occt: dynamically linked OCCT, links = TKernel, cc build"
+        }
+      ],
+      "notes": "The workspace has shapecraft-kernel-occt, a dynamically linked OCCT kernel behind shapecraft-kernel. 170 stars and Apache-2.0 at discovery time.",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "jackharvest/shapecraft",
+          "stars": 170,
+          "forks": 16,
+          "open_issues": 7,
+          "pushed_at": "2026-12-01T23:45:15Z",
+          "archived": false,
+          "default_branch": "main",
+          "license": "Apache-2.0"
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": []
+      }
+    },
+    {
+      "id": "limo-cad",
+      "name": "Limo-CAD",
+      "repository": "https://github.com/limo-cad/Limo-CAD",
+      "language": [
+        "Rust"
+      ],
+      "kind": "application",
+      "uses": [],
+      "uses_other": [],
+      "occt_usage": "in-house-wrapper",
+      "status": "active",
+      "confidence": "documented",
+      "evidence": [
+        {
+          "url": "https://github.com/limo-cad/Limo-CAD",
+          "what": "Repository"
+        },
+        {
+          "url": "https://github.com/limo-cad/Limo-CAD/blob/main/crates/occt/Cargo.toml",
+          "what": "limo-cad-occt: cxx/cxx-build native-occt adapter, LGPL-2.1-or-later"
+        }
+      ],
+      "notes": "The workspace has crates/occt with a cxx native adapter and a native-occt feature. 38 stars and LGPL-2.1 at discovery time.",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "limo-cad/Limo-CAD",
+          "stars": 38,
+          "forks": 3,
+          "open_issues": 34,
+          "pushed_at": "2026-12-01T23:37:17Z",
+          "archived": false,
+          "default_branch": "main",
+          "license": "LGPL-2.1"
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": []
+      }
+    },
+    {
+      "id": "qymcad",
+      "name": "QymCAD",
+      "repository": "https://github.com/QymIs-Tech/QymCAD",
+      "language": [
+        "Rust"
+      ],
+      "kind": "application",
+      "uses": [],
+      "uses_other": [],
+      "occt_usage": "in-house-wrapper",
+      "status": "active",
+      "confidence": "documented",
+      "evidence": [
+        {
+          "url": "https://github.com/QymIs-Tech/QymCAD/issues/309",
+          "what": "STEP export drops component placement while STL writes it in place"
+        },
+        {
+          "url": "https://github.com/QymIs-Tech/QymCAD/blob/main/crates/qymcad-kernel/Cargo.toml",
+          "what": "qymcad-kernel: OpenCASCADE FFI, cc build script"
+        }
+      ],
+      "notes": "qymcad-kernel describes itself as a B-rep geometry kernel (OpenCASCADE FFI) and uses a cc build script; the workspace is AGPL-3.0-or-later. 957 stars at discovery time.",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "QymIs-Tech/QymCAD",
+          "stars": 957,
+          "forks": 75,
+          "open_issues": 164,
+          "pushed_at": "2026-10-26T10:40:19Z",
+          "archived": false,
+          "default_branch": "main",
+          "license": "AGPL-3.0"
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": []
+      }
+    },
+    {
+      "id": "buildercraft",
+      "name": "BuilderCraft",
+      "repository": "https://github.com/cameronprops/BuilderCraft",
+      "language": [],
+      "kind": "application",
+      "uses": [],
+      "uses_other": [],
+      "occt_usage": "unmapped",
+      "status": "active",
+      "confidence": "inferred",
+      "evidence": [
+        {
+          "url": "https://github.com/cameronprops/BuilderCraft/issues/26",
+          "what": "BRep, booleans, Pipe, Sweep1/2 and OpenSCAD roadmap"
+        }
+      ],
+      "notes": "BRep modelling roadmap with a cadrum search hit; the kernel dependency was not read.",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "cameronprops/BuilderCraft",
+          "stars": 1,
+          "forks": 0,
+          "open_issues": 11,
+          "pushed_at": "2026-11-19T05:45:25Z",
+          "archived": false,
+          "default_branch": "main",
+          "license": "Apache-2.0"
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": []
+      }
+    }
+  ],
+  "other_projects": [
+    {
+      "id": "freecad",
+      "name": "FreeCAD",
+      "repository": "https://github.com/FreeCAD/FreeCAD",
+      "language": [
+        "C++",
+        "Python"
+      ],
+      "kind": "application",
+      "uses": [],
+      "uses_other": [],
+      "occt_usage": "direct-cpp",
+      "status": "active",
+      "confidence": "documented",
+      "evidence": [
+        {
+          "url": "https://github.com/FreeCAD/FreeCAD",
+          "what": "Repository"
+        }
+      ],
+      "notes": "The compatibility target for FerroCAD's Part and document model. It links OCCT directly rather than through a Rust crate.",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "FreeCAD/FreeCAD",
+          "stars": 35975,
+          "forks": 6507,
+          "open_issues": 4109,
+          "pushed_at": "2026-12-02T13:56:59Z",
+          "archived": false,
+          "default_branch": "main",
+          "license": "LGPL-2.1"
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": []
+      }
+    },
+    {
+      "id": "cadquery",
+      "name": "CadQuery",
+      "repository": "https://github.com/CadQuery/cadquery",
+      "language": [
+        "Python"
+      ],
+      "kind": "library",
+      "uses": [],
+      "uses_other": [
+        "OCP"
+      ],
+      "occt_usage": "via-ocp",
+      "status": "active",
+      "confidence": "documented",
+      "evidence": [
+        {
+          "url": "https://github.com/CadQuery/cadquery",
+          "what": "Repository"
+        },
+        {
+          "url": "https://github.com/CadQuery/OCP",
+          "what": "Python OCCT binding"
+        }
+      ],
+      "notes": "The most established code-CAD Python library; its fluent API is one of the design references for opencascade-rs.",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "CadQuery/cadquery",
+          "stars": 6202,
+          "forks": 574,
+          "open_issues": 484,
+          "pushed_at": "2026-11-30T15:22:01Z",
+          "archived": false,
+          "default_branch": "master",
+          "license": "NOASSERTION"
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": []
+      }
+    },
+    {
+      "id": "build123d",
+      "name": "build123d",
+      "repository": "https://github.com/gumyr/build123d",
+      "language": [
+        "Python"
+      ],
+      "kind": "library",
+      "uses": [],
+      "uses_other": [
+        "OCP"
+      ],
+      "occt_usage": "via-ocp",
+      "status": "active",
+      "confidence": "documented",
+      "evidence": [
+        {
+          "url": "https://github.com/gumyr/build123d",
+          "what": "Repository"
+        }
+      ],
+      "notes": "A context-manager-based evolution of the CadQuery approach, still on the Python OCCT binding path.",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "gumyr/build123d",
+          "stars": 3937,
+          "forks": 358,
+          "open_issues": 204,
+          "pushed_at": "2026-11-30T00:07:13Z",
+          "archived": false,
+          "default_branch": "dev",
+          "license": "Apache-2.0"
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": []
+      }
+    },
+    {
+      "id": "cascade-studio",
+      "name": "Cascade Studio",
+      "repository": "https://github.com/zalo/CascadeStudio",
+      "language": [
+        "JavaScript"
+      ],
+      "kind": "application",
+      "uses": [],
+      "uses_other": [
+        "opencascade.js"
+      ],
+      "occt_usage": "via-opencascade-js",
+      "status": "active",
+      "confidence": "documented",
+      "evidence": [
+        {
+          "url": "https://github.com/zalo/CascadeStudio",
+          "what": "Repository"
+        }
+      ],
+      "notes": "A browser-based OCCT modeler; useful comparison for the wasm path and for its manual.",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "zalo/CascadeStudio",
+          "stars": 1513,
+          "forks": 183,
+          "open_issues": 31,
+          "pushed_at": "2026-10-19T15:11:32Z",
+          "archived": false,
+          "default_branch": "master",
+          "license": "MIT"
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": []
+      }
+    },
+    {
+      "id": "f3d",
+      "name": "F3D",
+      "repository": "https://github.com/f3d-app/f3d",
+      "language": [
+        "C++"
+      ],
+      "kind": "viewer",
+      "uses": [],
+      "uses_other": [],
+      "occt_usage": "direct-cpp",
+      "status": "active",
+      "confidence": "observed",
+      "evidence": [
+        {
+          "url": "https://github.com/f3d-app/f3d",
+          "what": "Repository"
+        },
+        {
+          "url": "https://github.com/f3d-app/f3d/issues/3723",
+          "what": "IGES rendering compared with OCCT reading"
+        }
+      ],
+      "notes": "A fast native viewer with OCCT-backed CAD import; not a Rust binding, but a useful reference for tessellation and viewer behaviour.",
+      "popularity": {
+        "collected_at": "2026-12-02",
+        "github": {
+          "repo": "f3d-app/f3d",
+          "stars": 5125,
+          "forks": 491,
+          "open_issues": 325,
+          "pushed_at": "2026-12-02T12:32:03Z",
+          "archived": false,
+          "default_branch": "master",
+          "license": "BSD-3-Clause"
+        },
+        "crates_io": {
+          "downloads": null,
+          "recent_downloads": null,
+          "reverse_dependencies": null
+        },
+        "qualitative": []
+      }
+    }
+  ]
+}

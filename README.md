@@ -36,6 +36,50 @@ I currently work a full-time job and work on this in my spare time, so please ad
 - **License:** LGPL-2.1, unchanged. Upstream authors retain copyright; the
   modifications are recorded in the git history and here.
 
+## OCCT in Rust: the crate and project map
+
+This repository also carries a curated catalogue of the Rust OCCT ecosystem:
+
+- [`docs/occt-crates.json`](docs/occt-crates.json) — crates, source-only Rust
+  workspaces, forks, and WASM bindings, with binding method, OCCT versions,
+  platforms, license, evidence, and popularity fields.
+- [`docs/occt-projects.json`](docs/occt-projects.json) — CAD projects that use
+  those bindings, each with the public PR/issue or manifest that proves the link,
+  plus a watchlist for projects whose binding is not yet identified.
+- [`docs/occt-highlights.md`](docs/occt-highlights.md) — hand-written, editable
+  tour of the highlighted bindings and projects, starting with this fork.
+- [`docs/occt-binding-comparison.md`](docs/occt-binding-comparison.md) —
+  source-level comparison of the bindings: architecture, ownership, errors,
+  WASM, what this fork should borrow, and the common ground between projects.
+
+Scope is Rust OCCT bindings, including Rust/WASM and OCCT-to-WebAssembly
+bindings, plus the projects that consume them. Non-WASM, non-Rust bindings are
+listed only as context and are not expanded. Project-local C/C++ layers that are
+not published for reuse are out of scope.
+
+The numbers are deliberately `null` in a fresh checkout: popularity must be
+measured, not guessed. Refresh them from the public APIs and regenerate the
+Markdown overview with:
+
+```sh
+python3 tools/occt_crates.py --check                 # offline structure check
+GITHUB_TOKEN=... python3 tools/occt_crates.py --refresh
+GITHUB_TOKEN=... python3 tools/occt_crates.py --discover
+python3 tools/occt_crates.py --markdown             # docs/occt-crates.md
+```
+
+`--discover` searches crates.io and GitHub for terms such as `opencascade`,
+`opencascade-rs`, `occt`, `occt-rs`, `occt-wasm`, `occt.ts`, `occt-bridge` and
+`cadrum`, filters for relevant hits, and prints the candidates that are not yet
+in the catalogue. GitHub queries are restricted to `language:Rust` except for the
+WASM searches. `--discover-json` writes the full report to
+`docs/occt-candidates.json` for review.
+
+`--refresh` only fills `popularity` and a few API version fields; it never
+rewrites the curated notes, evidence, or `used_by_*` links. See the file
+`methodology` block for inclusion rules and confidence levels. Add a crate or
+project by editing the JSON and running `--check`.
+
 The rest of this README is upstream's.
 
 ## Major Goals

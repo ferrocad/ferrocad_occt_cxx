@@ -1,0 +1,1458 @@
+{
+  "generated_at": "2026-12-02",
+  "queries": {
+    "crates_io": [
+      "opencascade",
+      "opencascade-rs",
+      "occt",
+      "occt-rs",
+      "occt-wasm",
+      "opencascade-sys",
+      "occt-sys",
+      "occt-bridge",
+      "cadrum",
+      "cascade cad"
+    ],
+    "github": [
+      "opencascade language:Rust",
+      "occt language:Rust",
+      "opencascade-rs language:Rust",
+      "occt-wasm",
+      "occt.ts",
+      "opencascade-sys language:Rust",
+      "cadrum",
+      "brep occt"
+    ]
+  },
+  "crates_io": [
+    {
+      "name": "occt-sys",
+      "max_version": "7.8.1",
+      "downloads": 204941,
+      "recent_downloads": 81983,
+      "updated_at": "2026-08-22T12:30:15.515019Z",
+      "repository": "https://github.com/bschwind/opencascade-rs",
+      "description": "Static build of the C++ OpenCascade CAD Kernel for use as a Rust dependency",
+      "license": null,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade",
+        "occt",
+        "occt-sys"
+      ]
+    },
+    {
+      "name": "cadrum",
+      "max_version": "0.9.2",
+      "downloads": 15886,
+      "recent_downloads": 12492,
+      "updated_at": "2026-11-19T02:08:15.336117Z",
+      "repository": "https://github.com/lzpel/cadrum",
+      "description": "cadrum is a Rust CAD crate using statically-linked, headless OpenCASCADE. Runs natively and in WebAssembly",
+      "license": null,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade",
+        "occt",
+        "cadrum"
+      ]
+    },
+    {
+      "name": "opencascade-sys",
+      "max_version": "0.3.0",
+      "downloads": 9687,
+      "recent_downloads": 3415,
+      "updated_at": "2026-08-24T09:19:09.678381Z",
+      "repository": "https://github.com/bschwind/opencascade-rs",
+      "description": "Rust bindings to the OpenCascade CAD Kernel",
+      "license": null,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade",
+        "opencascade-sys"
+      ]
+    },
+    {
+      "name": "opencascade",
+      "max_version": "0.3.0",
+      "downloads": 7286,
+      "recent_downloads": 2118,
+      "updated_at": "2026-08-24T12:13:46.832405Z",
+      "repository": "https://github.com/bschwind/opencascade-rs",
+      "description": "A high level Rust wrapper to build 3D models in code, using the OpenCascade CAD kernel",
+      "license": null,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade"
+      ]
+    },
+    {
+      "name": "opencascade-kicad-parser",
+      "max_version": "0.3.0",
+      "downloads": 1767,
+      "recent_downloads": 1711,
+      "updated_at": "2026-08-24T09:25:45.959809Z",
+      "repository": null,
+      "description": "A KiCAD file parser to be used in conjunction with opencascade-rs",
+      "license": null,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade",
+        "opencascade-rs"
+      ]
+    },
+    {
+      "name": "occt-wasm",
+      "max_version": "8.2.1",
+      "downloads": 1285,
+      "recent_downloads": 1043,
+      "updated_at": "2026-12-02T04:32:09.492470Z",
+      "repository": "https://github.com/andymai/occt-wasm",
+      "description": "OpenCascade CAD kernel via WebAssembly — no C++ toolchain required",
+      "license": null,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade",
+        "occt",
+        "occt-wasm",
+        "cascade cad"
+      ]
+    },
+    {
+      "name": "chijin",
+      "max_version": "0.4.2",
+      "downloads": 485,
+      "recent_downloads": 20,
+      "updated_at": "2026-03-29T16:09:46.930766Z",
+      "repository": "https://github.com/lzpel/cadrum",
+      "description": "DEPRECATED: Use `cadrum` instead. Minimal Rust bindings for OpenCASCADE.",
+      "license": null,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade",
+        "occt",
+        "cadrum"
+      ]
+    },
+    {
+      "name": "cadaclysm-sdk",
+      "max_version": "0.16.1",
+      "downloads": 326,
+      "recent_downloads": 326,
+      "updated_at": "2026-11-26T06:47:10.694980Z",
+      "repository": "https://github.com/rdeioris/cadaclysm-sdk",
+      "description": "Read CAD files (STEP, IGES, IFC, Rhino 3dm, ACIS SAT, OCCT BREP, OpenSCAD) and build exact B-rep solids, over the prebuilt cadaclysm libraries loaded at run time.",
+      "license": null,
+      "in_catalogue": false,
+      "queries": [
+        "occt"
+      ]
+    },
+    {
+      "name": "ferrocad_occt",
+      "max_version": "0.1.5",
+      "downloads": 108,
+      "recent_downloads": 108,
+      "updated_at": "2026-11-30T04:06:18.721939Z",
+      "repository": "https://github.com/ferrocad/ferrocad",
+      "description": "OCCT geometry backend for FerroCAD: implements the ferrocad_geom GeometryBackend",
+      "license": null,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade",
+        "occt"
+      ]
+    },
+    {
+      "name": "scratchcad-occt-sys",
+      "max_version": "0.4.0",
+      "downloads": 102,
+      "recent_downloads": 102,
+      "updated_at": "2026-10-20T09:06:57.652689Z",
+      "repository": "https://github.com/scratchcad/scratchcad",
+      "description": "Rust bindings to the OpenCascade CAD Kernel, with C++ exception handling",
+      "license": null,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade",
+        "occt",
+        "occt-sys"
+      ]
+    },
+    {
+      "name": "ferrocad_part",
+      "max_version": "0.1.5",
+      "downloads": 89,
+      "recent_downloads": 89,
+      "updated_at": "2026-11-30T04:06:26.674624Z",
+      "repository": "https://github.com/ferrocad/ferrocad",
+      "description": "FerroCAD Part workbench: Part::Feature and Part::PropertyPartShape over the OCCT backend",
+      "license": null,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade",
+        "occt"
+      ]
+    },
+    {
+      "name": "occt-interop",
+      "max_version": "0.1.0",
+      "downloads": 56,
+      "recent_downloads": 1,
+      "updated_at": "2025-11-10T06:43:05.708427Z",
+      "repository": null,
+      "description": "Interop crate for OpenCascade",
+      "license": null,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade",
+        "occt"
+      ]
+    },
+    {
+      "name": "ferrocad_occt_cxx",
+      "max_version": "0.4.1",
+      "downloads": 41,
+      "recent_downloads": 41,
+      "updated_at": "2026-12-02T10:54:33.847328Z",
+      "repository": "https://github.com/ferrocad/ferrocad_occt_cxx",
+      "description": "FerroCAD fork of the opencascade-sys bindings to the OpenCASCADE CAD kernel (OCCT 7.8.x, MSVC build fix)",
+      "license": null,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade",
+        "occt",
+        "opencascade-sys"
+      ]
+    },
+    {
+      "name": "ferrocad_shell_rust",
+      "max_version": "0.1.5",
+      "downloads": 5,
+      "recent_downloads": 5,
+      "updated_at": "2026-11-30T05:38:12.237085Z",
+      "repository": "https://github.com/ferrocad/ferrocad",
+      "description": "FerroCAD's Part-backed document half: the kernel-free document backend with the OCCT engine plugged in",
+      "license": null,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade",
+        "occt"
+      ]
+    }
+  ],
+  "github": [
+    {
+      "full_name": "CadQuery/cadquery",
+      "html_url": "https://github.com/CadQuery/cadquery",
+      "description": "A python parametric CAD scripting framework based on OCCT",
+      "language": "Python",
+      "stars": 6202,
+      "forks": 574,
+      "open_issues": 484,
+      "pushed_at": "2026-11-30T15:22:01Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "QymIs-Tech/QymCAD",
+      "html_url": "https://github.com/QymIs-Tech/QymCAD",
+      "description": "Parametric 3D CAD with a real B-rep kernel (OpenCASCADE)",
+      "language": "Rust",
+      "stars": 957,
+      "forks": 75,
+      "open_issues": 164,
+      "pushed_at": "2026-10-26T10:40:19Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "kovacsv/occt-import-js",
+      "html_url": "https://github.com/kovacsv/occt-import-js",
+      "description": "The emscripten interface for OpenCascade import functionalities.",
+      "language": "C++",
+      "stars": 298,
+      "forks": 66,
+      "open_issues": 30,
+      "pushed_at": "2024-12-03T07:01:27Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "bschwind/opencascade-rs",
+      "html_url": "https://github.com/bschwind/opencascade-rs",
+      "description": "Rust bindings to the OpenCascade CAD Kernel",
+      "language": "Rust",
+      "stars": 276,
+      "forks": 83,
+      "open_issues": 65,
+      "pushed_at": "2026-11-03T12:50:57Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "CadQuery/OCP",
+      "html_url": "https://github.com/CadQuery/OCP",
+      "description": null,
+      "language": "C++",
+      "stars": 218,
+      "forks": 52,
+      "open_issues": 38,
+      "pushed_at": "2026-11-14T17:00:44Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "jackharvest/shapecraft",
+      "html_url": "https://github.com/jackharvest/shapecraft",
+      "description": "Open-source, local-first direct-modeling CAD for macOS, Windows and Linux. Opens STEP, IGES, STL, OBJ and .shapr files.",
+      "language": "Rust",
+      "stars": 170,
+      "forks": 16,
+      "open_issues": 7,
+      "pushed_at": "2026-12-01T23:45:15Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "andymai/occt-wasm",
+      "html_url": "https://github.com/andymai/occt-wasm",
+      "description": "OpenCascade (OCCT) compiled to WebAssembly, with a TypeScript API and Web Worker support. It is the default kernel for brepjs, about 4.5 MB with brotli.",
+      "language": "TypeScript",
+      "stars": 80,
+      "forks": 23,
+      "open_issues": 2,
+      "pushed_at": "2026-12-02T04:17:33Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "lzpel/cadrum",
+      "html_url": "https://github.com/lzpel/cadrum",
+      "description": "cadrum is a Rust CAD crate using statically-linked, headless OpenCASCADE. Runs natively and in WebAssembly",
+      "language": "Rust",
+      "stars": 76,
+      "forks": 18,
+      "open_issues": 7,
+      "pushed_at": "2026-11-19T04:51:37Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade language:Rust",
+        "occt language:Rust",
+        "cadrum"
+      ]
+    },
+    {
+      "full_name": "limo-cad/Limo-CAD",
+      "html_url": "https://github.com/limo-cad/Limo-CAD",
+      "description": "Local-first, open-source mechanical CAD",
+      "language": "Rust",
+      "stars": 38,
+      "forks": 3,
+      "open_issues": 34,
+      "pushed_at": "2026-12-01T23:37:17Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade language:Rust",
+        "occt language:Rust"
+      ]
+    },
+    {
+      "full_name": "maximmaxim345/cadara",
+      "html_url": "https://github.com/maximmaxim345/cadara",
+      "description": "WIP parametric CAD software",
+      "language": "Rust",
+      "stars": 20,
+      "forks": 2,
+      "open_issues": 13,
+      "pushed_at": "2026-09-07T16:06:40Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "pietrobb/Ketchup",
+      "html_url": "https://github.com/pietrobb/Ketchup",
+      "description": "Open-source AI-native 2D/3D parametric modeler built in Rust with OCCT and wgpu — exact geometry, assemblies, and safe undoable AI workflows.",
+      "language": "Rust",
+      "stars": 14,
+      "forks": 3,
+      "open_issues": 4,
+      "pushed_at": "2026-12-02T13:39:48Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust",
+        "occt language:Rust"
+      ]
+    },
+    {
+      "full_name": "tegos/cad-3d-viewer",
+      "html_url": "https://github.com/tegos/cad-3d-viewer",
+      "description": "Browser-based STEP/IGES/BREP viewer Babylon.js + occt-import-js WASM, no backend",
+      "language": "TypeScript",
+      "stars": 11,
+      "forks": 1,
+      "open_issues": 2,
+      "pushed_at": "2026-12-01T17:12:57Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "ierehon1905/parcad",
+      "html_url": "https://github.com/ierehon1905/parcad",
+      "description": "Open-source CAD your AI can check. Parts are JavaScript on an exact B-rep kernel, measured before you print. Use the hosted MCP server or run it on your machine.",
+      "language": "Rust",
+      "stars": 10,
+      "forks": 2,
+      "open_issues": 1,
+      "pushed_at": "2026-12-01T18:22:21Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "Tomakase/Ductile",
+      "html_url": "https://github.com/Tomakase/Ductile",
+      "description": "Direct-modeling CAD inspired by Shapr3D's interaction design — Rust, gpui, OpenCASCADE",
+      "language": "Rust",
+      "stars": 9,
+      "forks": 0,
+      "open_issues": 1,
+      "pushed_at": "2026-07-13T10:15:05Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "rsasaki0109/MusubiCAD",
+      "html_url": "https://github.com/rsasaki0109/MusubiCAD",
+      "description": "AI-native parametric CAD, built in Rust.",
+      "language": "Rust",
+      "stars": 9,
+      "forks": 1,
+      "open_issues": 3,
+      "pushed_at": "2026-10-19T11:18:25Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "JonasMerrell/cad-rust-app",
+      "html_url": "https://github.com/JonasMerrell/cad-rust-app",
+      "description": "Parametric CAD/CAM in Rust (egui + wgpu, OpenCascade): part design, assemblies, drawings, CAM, FEA and PCB in one document, with an AI assistant and an MCP server",
+      "language": "Rust",
+      "stars": 7,
+      "forks": 0,
+      "open_issues": 2,
+      "pushed_at": "2026-12-01T20:25:29Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "darklion84/qymcad-mcp",
+      "html_url": "https://github.com/darklion84/qymcad-mcp",
+      "description": "MCP server that lets AI agents build native, parametric QymCAD parts (.qcad) headlessly",
+      "language": "Rust",
+      "stars": 5,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-11-21T15:04:59Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "occt-rs/occt-rs",
+      "html_url": "https://github.com/occt-rs/occt-rs",
+      "description": "Core-binding library.",
+      "language": "Rust",
+      "stars": 4,
+      "forks": 1,
+      "open_issues": 0,
+      "pushed_at": "2026-07-08T11:01:07Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "occt language:Rust"
+      ]
+    },
+    {
+      "full_name": "Defanoux/Oxide360",
+      "html_url": "https://github.com/Defanoux/Oxide360",
+      "description": "A parametric 3D CAD modeller for Linux, written in Rust: sketches, extrudes, fillets, sweeps, assemblies and more, in the spirit of Fusion 360.",
+      "language": "Rust",
+      "stars": 3,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-11-16T16:16:24Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "hiroshiyui/rrcad",
+      "html_url": "https://github.com/hiroshiyui/rrcad",
+      "description": "A 3D CAD language expressed in Ruby. Write .rb scripts to describe solid geometry; the engine evaluates them through an embedded mRuby VM, builds exact BRep models with OpenCASCADE (OCCT), and exports to STEP, STL, or glTF.",
+      "language": "Rust",
+      "stars": 3,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-10-02T14:43:55Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust",
+        "occt language:Rust",
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "bobishh/ecky",
+      "html_url": "https://github.com/bobishh/ecky",
+      "description": "Edit parametric CAD models in .ecky source and export STEP or STL.",
+      "language": "Rust",
+      "stars": 3,
+      "forks": 0,
+      "open_issues": 1,
+      "pushed_at": "2026-12-01T19:41:29Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "lzpel/alphastell",
+      "html_url": "https://github.com/lzpel/alphastell",
+      "description": "stellarator research and experiments using OpenMC, DAGMC, ParaStell and my cadrum",
+      "language": "Rust",
+      "stars": 3,
+      "forks": 1,
+      "open_issues": 7,
+      "pushed_at": "2026-11-30T07:15:07Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "cadrum"
+      ]
+    },
+    {
+      "full_name": "lzpel/opencascade-wasm32-unknown-unknown-example",
+      "html_url": "https://github.com/lzpel/opencascade-wasm32-unknown-unknown-example",
+      "description": "An rust example how to build and run opencascade in your browser",
+      "language": "Rust",
+      "stars": 2,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-11-19T02:46:59Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "1hp-left/Fission180",
+      "html_url": "https://github.com/1hp-left/Fission180",
+      "description": "An independent, open-source CAD app built in Rust, recreating Autodesk Fusion’s desktop interface and workflows with OpenCascade-powered solid modeling.",
+      "language": "Rust",
+      "stars": 2,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-10-21T12:02:15Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "JacLight/ise-studio",
+      "html_url": "https://github.com/JacLight/ise-studio",
+      "description": "Iṣẹ́ Studio: one AI-native engineering studio for whole products. Mechanical parts and assemblies, PCBs, buildings, drawings, simulation, photoreal renders and web 3D, on one local engine. Describe it; the AI designs it, the engine checks it.",
+      "language": "Rust",
+      "stars": 2,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-11-11T17:21:03Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "gitcad-xyz/gitcad",
+      "html_url": "https://github.com/gitcad-xyz/gitcad",
+      "description": "Agent-first, headless, git-native CAD",
+      "language": "Python",
+      "stars": 2,
+      "forks": 1,
+      "open_issues": 48,
+      "pushed_at": "2026-07-31T17:03:48Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "zhaizhoux/dsh-cad-freecad",
+      "html_url": "https://github.com/zhaizhoux/dsh-cad-freecad",
+      "description": "DeepSeek Harness plugin that turns a local FreeCAD installation into a safe, declarative CAD modeling backend: parametric solids, exact geometry reports, STEP/IGES/STL/BREP/SVG/DXF export, a standalone CLI and a local browser UI.",
+      "language": "JavaScript",
+      "stars": 2,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-11-10T00:47:23Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "TonyMarkham/opencascade-interop-demo",
+      "html_url": "https://github.com/TonyMarkham/opencascade-interop-demo",
+      "description": "Rust wrapper for OpenCascade with C# P/Invoke - STEP file cylindrical hole detection",
+      "language": "Rust",
+      "stars": 1,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2025-10-29T19:02:58Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "lovlyDev/FormaCAD",
+      "html_url": "https://github.com/lovlyDev/FormaCAD",
+      "description": "Local-first CAD where you and AI edit the same model. Rust + Tauri, OpenCascade geometry, STEP/STL/3MF export.",
+      "language": "Rust",
+      "stars": 1,
+      "forks": 0,
+      "open_issues": 17,
+      "pushed_at": "2026-11-29T22:54:54Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "hugodrak/cadet",
+      "html_url": "https://github.com/hugodrak/cadet",
+      "description": "Fast, free, local-first parametric CAD for makers and 3D printing. Sketch, constrain, extrude, fillet, export STL/STEP. Rust + OpenCascade, scriptable in Python.",
+      "language": "Rust",
+      "stars": 1,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-10-27T14:33:14Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade language:Rust",
+        "occt language:Rust",
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "Jinksen/CAD-2D-convertor",
+      "html_url": "https://github.com/Jinksen/CAD-2D-convertor",
+      "description": "Exact 2D sections from 3D models",
+      "language": "Rust",
+      "stars": 1,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-11-29T17:34:18Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "venhelhardt/rust-occt",
+      "html_url": "https://github.com/venhelhardt/rust-occt",
+      "description": "Rust OCCT interop demo",
+      "language": "Rust",
+      "stars": 1,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2023-10-23T04:57:46Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "occt language:Rust"
+      ]
+    },
+    {
+      "full_name": "vig-os/stepv",
+      "html_url": "https://github.com/vig-os/stepv",
+      "description": "Fast STEP/IGES/BREP preview and thumbnails for macOS Quick Look and Linux file managers — OCCT-backed, sandboxed",
+      "language": "Rust",
+      "stars": 1,
+      "forks": 0,
+      "open_issues": 106,
+      "pushed_at": "2026-11-29T10:04:34Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "occt language:Rust",
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "happyrust/occt-brepgraph-tutorial",
+      "html_url": "https://github.com/happyrust/occt-brepgraph-tutorial",
+      "description": "OCCT 8.0 BRepGraph 新一代拓扑-几何图模型 · 中文入门教程",
+      "language": "HTML",
+      "stars": 1,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-06-12T07:10:04Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "mwhaite/scad-ingestor",
+      "html_url": "https://github.com/mwhaite/scad-ingestor",
+      "description": "OpenSCAD to OCCT/build123d ingestor — SCAD in, BRep solids out",
+      "language": "Python",
+      "stars": 1,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-03-17T19:25:43Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "Ramses13th/B-CAD",
+      "html_url": "https://github.com/Ramses13th/B-CAD",
+      "description": "Open-source blueprint for parametric CAD inside Blender: exact B-Rep geometry, constrained sketches, editable history, and STEP exchange. Help build it: human and capable AI contributors welcome. Pre-implementation.",
+      "language": "HTML",
+      "stars": 1,
+      "forks": 2,
+      "open_issues": 12,
+      "pushed_at": "2026-11-18T08:28:33Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "t-stricker/TSViewerCAD",
+      "html_url": "https://github.com/t-stricker/TSViewerCAD",
+      "description": "Lightweight, free & offline STEP viewer for macOS – view, measure and compare CAD models (STEP/IGES/BREP). Native Swift app with OpenCascade + three.js.",
+      "language": "JavaScript",
+      "stars": 1,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-11-01T19:53:44Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "BenjaminGrandstaff/opencascade-c-bridge",
+      "html_url": "https://github.com/BenjaminGrandstaff/opencascade-c-bridge",
+      "description": null,
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-10-24T01:23:28Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "a-givertzman/opencascade-rs",
+      "html_url": "https://github.com/a-givertzman/opencascade-rs",
+      "description": null,
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 1,
+      "pushed_at": "2025-06-02T07:53:54Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "mkovaxx/occ_waffle_plates",
+      "html_url": "https://github.com/mkovaxx/occ_waffle_plates",
+      "description": "Waffle Maker Plates With OpenCascade in Rust",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2023-11-16T01:28:49Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "happyrust/occt-rs",
+      "html_url": "https://github.com/happyrust/occt-rs",
+      "description": "OpenCascade Rust bindings used by gen-model",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-08-04T02:26:58Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade language:Rust",
+        "occt language:Rust"
+      ]
+    },
+    {
+      "full_name": "katyo/perfector",
+      "html_url": "https://github.com/katyo/perfector",
+      "description": "Declarative mechanical CAD in Rust using OpenCASCADE.",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2024-10-17T18:38:05Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "bherbruck/occt-rs",
+      "html_url": "https://github.com/bherbruck/occt-rs",
+      "description": "Idiomatic Rust wrapper for OpenCASCADE (native and wasm)",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-11-06T12:32:37Z",
+      "archived": false,
+      "in_catalogue": true,
+      "queries": [
+        "opencascade language:Rust",
+        "occt language:Rust"
+      ]
+    },
+    {
+      "full_name": "ProfessorEngineergit/better-occt",
+      "html_url": "https://github.com/ProfessorEngineergit/better-occt",
+      "description": "OpenCASCADE for WebAssembly, with the modelling operations Bezier needs",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 9,
+      "pushed_at": "2026-11-05T14:07:23Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust",
+        "occt language:Rust"
+      ]
+    },
+    {
+      "full_name": "bazfp/refusion",
+      "html_url": "https://github.com/bazfp/refusion",
+      "description": "Native parametric CAD for Linux, built with Rust and OpenCASCADE.",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-10-15T19:21:34Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "Jorgins/MySolid3D",
+      "html_url": "https://github.com/Jorgins/MySolid3D",
+      "description": "Параметрический 3D-редактор для моделирования деталей под 3D-печать (Rust, OpenCascade, egui)",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-12-01T08:21:42Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "trevin-lee/silico",
+      "html_url": "https://github.com/trevin-lee/silico",
+      "description": "Agent-native, git-native parametric CAD: a Rust core over OpenCascade, porting FreeCAD's behavior",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 21,
+      "pushed_at": "2026-12-02T03:08:36Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "axiolid/benchmarks",
+      "html_url": "https://github.com/axiolid/benchmarks",
+      "description": "Cross-kernel mesh boolean benchmarks: Axiolid vs Manifold, CGAL, OpenCascade, and ifc-lite, with a live web viewer.",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-09-18T15:49:15Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "xjoepec/liquidCAD",
+      "html_url": "https://github.com/xjoepec/liquidCAD",
+      "description": "Offline desktop CAD for floating docks. Rust engine, Electron shell, real DXF/STEP/PDF/CSV exports.",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-11-02T16:09:30Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "OMNIA-AI-Group/3D-Patch",
+      "html_url": "https://github.com/OMNIA-AI-Group/3D-Patch",
+      "description": "3D modeler for 3D printing — repair, edit, relief textures & grips, prepare (Rust + OpenCASCADE). FR/EN/ES/IT/DE · Linux (AppImage, .deb, Arch) & Windows",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-10-25T10:27:43Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "bader-a-tech/joinwright",
+      "html_url": "https://github.com/bader-a-tech/joinwright",
+      "description": "Open-source, AI-driven furniture CAD in Rust with an MCP server: exact casework, validated joinery and IKEA-style assembly instructions.",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-11-29T12:38:56Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "JejBi1/cad-viewer",
+      "html_url": "https://github.com/JejBi1/cad-viewer",
+      "description": "Fast STEP, STL and DXF/DWG viewer for Windows and Linux",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-11-19T16:20:43Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "CharlesMod/easyCAD",
+      "html_url": "https://github.com/CharlesMod/easyCAD",
+      "description": "Fast, powerful parametric CAD on OpenCascade that Claude can drive: sketches, features, assemblies, drawings and manufacturing-aware fits, at 120+ fps on a MacBook Air. Rust, offline, macOS/Linux/Windows.",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-12-01T21:25:55Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "Willianvdv/cad-render-mcp",
+      "html_url": "https://github.com/Willianvdv/cad-render-mcp",
+      "description": "Turn STEP, BREP and IGES files into drawings, photorealistic renders, animations and videos, from Claude or any MCP client.",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 1,
+      "pushed_at": "2026-11-26T11:15:16Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "buckster123/Cadrion-RS",
+      "html_url": "https://github.com/buckster123/Cadrion-RS",
+      "description": "CAD for agents that have to prove the part. Starlark in, verified geometry out. CLI, MCP, and local HTTP.",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-08-20T23:15:51Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "Alzoube103/openkit",
+      "html_url": "https://github.com/Alzoube103/openkit",
+      "description": "🎨 Build cross-platform desktop applications with OpenKit, a CSS-styled UI framework for Rust, offering a rich widget set and smooth performance.",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 1,
+      "open_issues": 0,
+      "pushed_at": "2026-10-14T07:02:48Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "insightlabs38-pixel/AICAD",
+      "html_url": "https://github.com/insightlabs38-pixel/AICAD",
+      "description": "Programmable mechanical engineering platform where typed AICAD source compiles to exact parametric CAD geometry, with inspectable semantics and incremental rebuilds.",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-09-23T18:54:08Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "opencascade language:Rust"
+      ]
+    },
+    {
+      "full_name": "kotabrog/occt-krs",
+      "html_url": "https://github.com/kotabrog/occt-krs",
+      "description": null,
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2025-04-12T01:28:33Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "occt language:Rust"
+      ]
+    },
+    {
+      "full_name": "torusJKL/rojcad",
+      "html_url": "https://github.com/torusJKL/rojcad",
+      "description": "A parametric CAD using OCCT, Rust and Janet",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-06-27T10:21:14Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "occt language:Rust"
+      ]
+    },
+    {
+      "full_name": "ThomasVuNguyen/BestCAD",
+      "html_url": "https://github.com/ThomasVuNguyen/BestCAD",
+      "description": "Browser-based parametric CAD with Rust, OCCT, React, Three.js",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 1,
+      "open_issues": 0,
+      "pushed_at": "2026-09-29T16:26:00Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "occt language:Rust"
+      ]
+    },
+    {
+      "full_name": "gesriot/ferrite-cad",
+      "html_url": "https://github.com/gesriot/ferrite-cad",
+      "description": "A fast, local, and predictable parametric 3D CAD built with Rust, wgpu, and OCCT",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 1,
+      "pushed_at": "2026-12-02T13:07:38Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "occt language:Rust"
+      ]
+    },
+    {
+      "full_name": "taucad/geospec",
+      "html_url": "https://github.com/taucad/geospec",
+      "description": "GeoSpec: geometry specifications for CAD. Native engine (Rust/OCCT, NAPI + WASM + Python) and, later, the TypeScript DSL.",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 7,
+      "pushed_at": "2026-12-02T09:30:49Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "occt language:Rust"
+      ]
+    },
+    {
+      "full_name": "trocolis/3dnator",
+      "html_url": "https://github.com/trocolis/3dnator",
+      "description": "CAD paramétrico em Rust sobre OCCT: rascunhos com restrições, histórico paramétrico, montagem, folhas técnicas e exportação STL/STEP",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-12-02T01:16:45Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "occt language:Rust"
+      ]
+    },
+    {
+      "full_name": "harry-finch/FabSTEP",
+      "html_url": "https://github.com/harry-finch/FabSTEP",
+      "description": "Convert STL and 3MF Core meshes into validated STEP solids with deterministic Rust geometry and an OCCT CAD kernel.",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 1,
+      "open_issues": 0,
+      "pushed_at": "2026-11-21T09:34:11Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "occt language:Rust"
+      ]
+    },
+    {
+      "full_name": "Meharaj007/OpenJewelCAD",
+      "html_url": "https://github.com/Meharaj007/OpenJewelCAD",
+      "description": "Windows-first jewellery CAD in Rust, C++ and OCCT, growing from a tested geometry foundation toward parametric design and manufacturing workflows.",
+      "language": "Rust",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 1,
+      "pushed_at": "2026-11-23T11:29:34Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "occt language:Rust"
+      ]
+    },
+    {
+      "full_name": "ApetreiStefan/SistemTelemedicina",
+      "html_url": "https://github.com/ApetreiStefan/SistemTelemedicina",
+      "description": "Acest repozitor contine un proiect realizat in cadrum materiei \"Practica sisteme de gestiune pentru baze de date\" din cadrul FII, UAIC.",
+      "language": null,
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-05-07T12:46:54Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "cadrum"
+      ]
+    },
+    {
+      "full_name": "springcraft-ai/brep-conformance-occt",
+      "html_url": "https://github.com/springcraft-ai/brep-conformance-occt",
+      "description": "The brep-conformance adapter for the OpenCascade (OCCT) kernel",
+      "language": "C++",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-11-26T19:10:11Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "andymai/brepkit-bench",
+      "html_url": "https://github.com/andymai/brepkit-bench",
+      "description": "Reproducible brepkit vs OCCT (WASM) benchmark. Output-verified before timing.",
+      "language": "TypeScript",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-08-07T22:28:39Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "Williamsmaria79282/opencascade-occt-brep-step-iges-87920",
+      "html_url": "https://github.com/Williamsmaria79282/opencascade-occt-brep-step-iges-87920",
+      "description": null,
+      "language": null,
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-11-24T04:17:46Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "SecondMouseAU/OCCTSwiftScripts",
+      "html_url": "https://github.com/SecondMouseAU/OCCTSwiftScripts",
+      "description": "occtkit CLI + ScriptHarness for OCCTSwift — 26 headless verbs (compose / reconstruct / drawing-export / metrics / mesh / render-preview / XCAF / ...) over OCCT 8.0.0 BREP geometry, JSON-driven, OCCTMCP-ready",
+      "language": "Swift",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 2,
+      "pushed_at": "2026-11-28T02:35:08Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "JRB-90/j3d",
+      "html_url": "https://github.com/JRB-90/j3d",
+      "description": "Web based 3D environment based on the OCCT BREP kernel.",
+      "language": "TypeScript",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-11-01T22:14:57Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "Cartermargaret72882/opencascade-occt-brep-step-iges-fillet-71490",
+      "html_url": "https://github.com/Cartermargaret72882/opencascade-occt-brep-step-iges-fillet-71490",
+      "description": null,
+      "language": null,
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-11-25T03:56:36Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "jixiaoye/mesh-to-brep-spec",
+      "html_url": "https://github.com/jixiaoye/mesh-to-brep-spec",
+      "description": "Technical specification for an OCCT mesh-to-B-rep prototype: shared topology caches, surface intersections, pcurves, and tolerance validation. Design only; implementation pending.",
+      "language": null,
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-11-19T16:30:11Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "bluishssky/occ-c-bridge",
+      "html_url": "https://github.com/bluishssky/occ-c-bridge",
+      "description": "Pure C ABI wrapper over OpenCASCADE (OCCT) — STEP/BRep/boolean/mesh for CAD tools. Apache-2.0.",
+      "language": "C++",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-12-01T09:16:04Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "MRiabov/cadquery-cadrs",
+      "html_url": "https://github.com/MRiabov/cadquery-cadrs",
+      "description": "A CadQuery fork whose OCCT kernel seam is replaced by the cadrs Rust B-rep kernel. Feasibility study: 175/198 brep-bench parity cases at 1e-6, 90.2% on a 500-program CadEvolve hold-out.",
+      "language": "Python",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-11-24T06:25:00Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "BRCoderAI/cad-viewer",
+      "html_url": "https://github.com/BRCoderAI/cad-viewer",
+      "description": null,
+      "language": "TypeScript",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-11-30T21:40:52Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "pamatcad/pamatcad",
+      "html_url": "https://github.com/pamatcad/pamatcad",
+      "description": "PamatCAD is an open source parametric CAD/CAM application with a heavy emphasis on API interaction, automation and MCP support",
+      "language": "HTML",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-11-29T18:52:34Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "broccoli-97/Cadly",
+      "html_url": "https://github.com/broccoli-97/Cadly",
+      "description": "A simple CAD model import and viewing tool (STEP/IGES) · 一个简单的 CAD 模型导入查看器",
+      "language": "C++",
+      "stars": 0,
+      "forks": 1,
+      "open_issues": 1,
+      "pushed_at": "2026-09-17T00:54:26Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "andriivelhov/cad-viewer",
+      "html_url": "https://github.com/andriivelhov/cad-viewer",
+      "description": "Fast native macOS viewer for STEP, IGES, STL, OBJ and glTF, with exact B-rep measurement and Finder QuickLook integration",
+      "language": "Objective-C++",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 0,
+      "pushed_at": "2026-10-23T16:15:09Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "brep occt"
+      ]
+    },
+    {
+      "full_name": "kalve137/kalve137",
+      "html_url": "https://github.com/kalve137/kalve137",
+      "description": "Open source parametric 3D CAD for mechanical parts. Constraint sketching, feature timeline, STEP import and export. Local files, no cloud",
+      "language": "C++",
+      "stars": 0,
+      "forks": 0,
+      "open_issues": 1,
+      "pushed_at": "2026-12-01T08:10:50Z",
+      "archived": false,
+      "in_catalogue": false,
+      "queries": [
+        "brep occt"
+      ]
+    }
+  ]
+}
