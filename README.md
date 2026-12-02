@@ -60,6 +60,10 @@ This repository also carries a curated catalogue of the Rust OCCT ecosystem:
 - [`docs/occt-wasm-spikes.md`](docs/occt-wasm-spikes.md) — pre-implementation
   spike plan: WASM EH matrix and `ferrocad_wasm` stub/SIMD audit, with
   measurements and acceptance criteria.
+- [`docs/occt-wasm-spike-results.md`](docs/occt-wasm-spike-results.md) — measured
+  results: zero imports and contained errors, the legacy-EH/Wasmtime
+  incompatibility, and the `--translate-to-exnref` bridge that unblocks the
+  Wasmtime host until the native rebuild lands.
 
 Scope is Rust OCCT bindings, including Rust/WASM and OCCT-to-WebAssembly
 bindings, plus the projects that consume them. Non-WASM, non-Rust bindings are

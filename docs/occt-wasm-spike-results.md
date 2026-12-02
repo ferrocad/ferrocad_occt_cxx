@@ -1,0 +1,283 @@
+# OCCT WASM spike results — 2026-12-02
+
+*Hand-written results record. Companion to
+[`occt-wasm-spikes.md`](occt-wasm-spikes.md) and
+[`occt-wasm-spec-v2.md`](occt-wasm-spec-v2.md).*
+
+## Status
+
+| Spike | Result | Notes |
+| --- | --- | --- |
+| **#2 — `ferrocad_wasm` stub & SIMD audit** | **Pass** | Zero imports, null-handle containment, no SIMD in the current kernel |
+| **#1 — WASM exception-handling matrix** | **Bridge pass; native rebuild pending** | Legacy EH fails Wasmtime; `wasm-opt --translate-to-exnref` produces a module that passes Wasmtime 51, Chrome 157, and Node 25. Node 22's older V8 rejects it. |
+
+This is the decisive finding: the current **legacy-EH** kernel is web-only, but a
+post-link `--translate-to-exnref` pass makes it loadable on Wasmtime without a
+full OCCT rebuild. A native `exnref` + SIMD rebuild is still a Phase 1 task.
+
+## Environment
+
+- `ferrocad` commit `baa5ca3e` plus the spike exports in the working tree.
+- Prebuilt OCCT 8.0.1 for `wasm32-unknown-unknown`:
+  `occt-8_0_1_rev3-wasm32_unknown_unknown` (cadrum tarball; OCCT built with
+  wasi-sdk 33, `wasm32-wasip1`, legacy EH).
+- Cross image: `ghcr.io/lzpel/cross-wasm32-unknown-unknown:latest`.
+- Compiler: `clang version 22.1.0-wasi-sdk` (LLVM `4434dabb`).
+- Node: `v22.22.1`.
+- Headless Chrome: `157.0.8103.38`.
+- `wasm-opt`: Binaryen `120`.
+- Wasmtime: `51.0.0`, `40.0.0`, `35.0.0`, `29.0.0` (prebuilt Linux CLIs).
+- Brotli: Python `brotli` module, quality 11.
+
+## Code under test
+
+`crates/ferrocad_occt_wasm` now:
+
+- depends on `ferrocad_wasm`, `ferrocad_occt_cxx` and `cxx`;
+- calls `ferrocad_wasm::install()` in `occt_init()`;
+- exports `foreign_edge_error()` (low-level `MakeFillet::Build`),
+  `safe_foreign_edge_error()` (safe backend), `null_handle_error()`, and
+  `spike_run()` (one-instance sequence for CLI hosts).
+
+`spike_run()` packs: bits 0–31 = first triangle count, 32–39 = kernel
+foreign-edge code, 40–47 = safe foreign-edge code, 48–55 = null-handle code,
+56–63 = triangle count after the error calls.
+
+## Build
+
+```sh
+docker run --rm -v "$PWD":/work -w /work \
+  -v "$PWD/target/wasm-cargo":/cargo-target \
+  -v "$PWD/target/wasm-cargo-home":/cargo-home \
+  -e OCCT_WASM_ROOT=/work/.occt-wasm/occt-8_0_1_rev3-wasm32_unknown_unknown \
+  -e CARGO_HOME=/cargo-home -e CARGO_TARGET_DIR=/cargo-target \
+  ghcr.io/lzpel/cross-wasm32-unknown-unknown:latest \
+  cargo build -p ferrocad_occt_wasm --target wasm32-unknown-unknown --release
+```
+
+First build: 4m04s (it compiled `ferrocad_occt_cxx`, `ferrocad_occt`, and the
+bridge). Incremental: 3.5s.
+
+## Spike #2 — stub and SIMD audit: pass
+
+### Artifact sizes
+
+| Artifact | Bytes | Notes |
+| --- | ---: | --- |
+| Release `.wasm` | **14,798,409** | `target/wasm-cargo/wasm32-unknown-unknown/release/ferrocad_occt_wasm.wasm` |
+| `wasm-opt -Oz --strip-debug` | **10,407,148** | −29.7% |
+| Brotli `-q 11` of the optimized file | **2,711,045** | 2.59 MiB |
+
+### Imports and runtime
+
+`WebAssembly.Module.imports` is **empty**. The module instantiates with `{}` in
+Node and headless Chrome. Wasmtime rejects it before instantiation (see the EH
+results below).
+
+| Check | Result |
+| --- | --- |
+| `spike_run()` / first triangles | **40** |
+| Kernel foreign edge (`MakeFillet::Build`) | **1** = OCCT exception translated to `Err` |
+| Safe foreign edge | **3** = `InvalidInput` rejected before OCCT |
+| Null-handle dereference | **1** = structured `Err`, no trap |
+| Triangles after both errors | **40** |
+| Imports | **0** |
+
+The low-level foreign-edge case is the important one: it reaches OCCT, raises
+`Standard_Failure`, and the bridge returns `Err`; it does not abort or trap. The
+safe backend rejects the same edge earlier as `InvalidInput`, which is why the
+two codes differ.
+
+### Brotli streaming
+
+Headless Chrome successfully ran `spike_run()` through
+`WebAssembly.instantiateStreaming(fetch('occt.wasm.br'))` when the server sent:
+
+```http
+Content-Type: application/wasm
+Content-Encoding: br
+Cache-Control: public, max-age=31536000, immutable
+```
+
+Result: `{triangles:40, kernel_foreign:1, safe_foreign:3, null_handle:1,
+triangles_after:40}`.
+
+### Stub classification
+
+The final module has zero imports; the 13 WASI symbols are **exports** retained
+by `ferrocad_wasm::install()`:
+
+| Symbol | Behavior | Class |
+| --- | --- | --- |
+| `environ_get`, `environ_sizes_get` | empty environment | static no-op |
+| `clock_time_get` | returns 0 | static stub |
+| `fd_close`, `fd_fdstat_get`, `fd_fdstat_set_flags`, `fd_prestat_get`, `fd_prestat_dir_name`, `fd_read`, `fd_seek`, `fd_write`, `path_open` | `EBADF` / `ENOENT` | static stub |
+| `proc_exit` | traps | static stub |
+
+No filesystem, clock, environment, or process import reaches the host. The
+box/fillet/tessellate path calls none of them.
+
+### SIMD
+
+- The optimized final module contains **no `v128`/SIMD instructions**.
+- Representative OCCT archives contain no SIMD either:
+
+| Archive | Objects scanned | SIMD ops |
+| --- | ---: | ---: |
+| `libTKMath.a` | 141 | 0 |
+| `libTKBRep.a` | 111 | 0 |
+| `libTKMesh.a` | 67 | 0 |
+| `libTKFillet.a` | 114 | 0 |
+
+`-msimd128` on the Rust/bridge does not vectorize the prebuilt C++ objects.
+A SIMD win requires rebuilding OCCT with SIMD, which is a `ferrocad/occt-dist`
+task.
+
+## Spike #1 — EH matrix: legacy arm fails Wasmtime
+
+### Runtime matrix
+
+| Runtime | Legacy EH module | Error |
+| --- | --- | --- |
+| Node 22.22.1 | **pass** | 40 / 1 / 3 / 1 / 40 |
+| Headless Chrome 157 | **pass** | same |
+| Wasmtime 51.0.0 | **fail** | `legacy_exceptions feature required for try instruction` |
+| Wasmtime 40.0.0 | **fail** | same (legacy option removed) |
+| Wasmtime 35.0.0 | **fail** | `Unsupported feature: proposed exception handling operator Try` even with `-W legacy-exceptions=y` and `-W exceptions=y` |
+| Wasmtime 29.0.0 | **fail** | exceptions proposal not enabled; no legacy option |
+
+Wasmtime 35 is the last release with a `legacy-exceptions` switch, and it still
+rejects the module. Wasmtime 40+ has no legacy switch. This is not a
+configuration problem: the legacy encoding is not supported by the tested
+Wasmtime line.
+
+### Minimal C++ EH probe
+
+A `try`/`throw`/`catch` function compiled with the pinned
+`clang 22.1.0-wasi-sdk`:
+
+- with `-fwasm-exceptions` (modern flag) and legacy off, still links
+  wasi-sdk's legacy libc++abi; Wasmtime reports legacy `try` in
+  `std::terminate`;
+- with `-fwasm-exceptions -mllvm -wasm-use-legacy-eh=true`, reports legacy
+  `try` in the user function.
+
+The current wasi-sdk/libc++abi combination does not provide a Wasmtime-loadable
+EH module. A modern-EH libc++abi (and a matching OCCT build) is required.
+
+### Not executed
+
+The exceptions-disabled arm was not built:
+
+- the prebuilt tarball ships only a sparse OCCT source subset (24 `.cxx` files);
+- a full OCCT + libc++abi rebuild with modern EH is a `ferrocad/occt-dist`
+  Phase 1 task, not a local harness step.
+
+A native `exnref` build was also not executed; the bridge below covers the
+runtime question without rebuilding OCCT.
+
+## Addendum — `--translate-to-exnref` bridge
+
+The legacy module can be rewritten to modern `exnref` after linking with
+Binaryen's `--translate-to-exnref`. This is the recommended interim bridge while
+`ferrocad/occt-dist` builds a native `exnref` kernel.
+
+```sh
+wasm-opt -Oz --strip-debug --all-features --disable-compact-imports \
+  --translate-to-exnref -o /tmp/occt-exnref.wasm \
+  target/wasm-cargo/wasm32-unknown-unknown/release/ferrocad_occt_wasm.wasm
+```
+
+Binaryen 120 supports `--translate-to-exnref` but not
+`--disable-compact-imports`; use **Binaryen 133+** for the full command. The 120
+output passed Wasmtime but still failed Node's V8 validation.
+
+### Runtime matrix on the translated module
+
+| Runtime | Result | Notes |
+| --- | --- | --- |
+| Wasmtime 51.0.0 | **pass** | `spike_run` = `40 / 1 / 3 / 1 / 40`; STEP = 12 |
+| Headless Chrome 157 | **pass** | Same, including STEP |
+| Node 25.9.0 | **pass** | Same, including STEP |
+| Node 22.22.1 | **fail** | `type error in branch[0] (expected (ref exn), got exnref)`; older V8 rejects the translation |
+
+The Node 22 failure is a validator/version issue, not a Wasmtime issue: Node
+25.9.0 and Chrome 157 accept the same binary. Document Node 25+ as the minimum
+for the exnref bridge; Node 22 remains fine for the legacy (untranslated)
+module.
+
+### STEP round-trip and single-module payload
+
+`step_roundtrip_triangles()` writes a box to in-memory STEP and reads it back;
+it returns **12** triangles. The STEP path pulls in exactly one new WASI symbol,
+`path_filestat_get`; adding a static stub in `ferrocad_wasm` restores **zero
+imports**.
+
+The STEP code is not free:
+
+| Artifact | Without STEP | With STEP |
+| --- | ---: | ---: |
+| Legacy raw `.wasm` | 14,798,409 | 23,110,937 |
+| Exnref `wasm-opt -Oz` (Binaryen 133) | 10,516,674 | 15,075,087 |
+| Brotli `-q 11` | 2,729,426 | 3,529,763 |
+
+Adding STEP costs about **0.80 MB Brotli** and **4.56 MB** optimized. The
+single-module Brotli payload is **3.53 MB with STEP**, at the low end of the
+3.5–5 MB target. Phase 2 split bundles are therefore **not required yet**; keep
+measuring STEP-heavy models and browser TTI before committing to `io-step.wasm`.
+
+## Decision
+
+1. **Lock `wasm_eh = exnref`.** Use `--translate-to-exnref` (Binaryen 133+)
+   as the interim bridge for existing legacy-EH archives; a native `exnref`
+   build in `ferrocad/occt-dist` remains the Phase 1 target.
+2. **`fc-occt-wasm-host` is unblocked** for Wasmtime 51 + Chrome 157 + Node 25;
+   Node 22 is not supported for the translated module. The native rebuild should
+   remove the V8-version caveat.
+3. **Keep the import allowlist at zero.** `path_filestat_get` is now stubbed;
+   every new OCCT entry point must re-run the import audit.
+4. **Do not count on `-msimd128` until OCCT is rebuilt with SIMD**; the current
+   archives are scalar. Set `simd128: false` until then.
+5. **Keep one optimized module for now.** STEP brings the Brotli payload to
+   3.53 MB, still inside the 3.5–5 MB target; defer split bundles until TTI says
+   otherwise.
+
+## Next actions
+
+- [x] Translate the legacy module with `--translate-to-exnref` and run it on
+  Wasmtime 51, Chrome 157, and Node 25.
+- [x] Add the STEP round-trip export and re-measure the single-module payload.
+- [ ] Build libc++abi (and the OCCT toolkits) with modern EH in
+  `ferrocad/occt-dist` to remove the Node 22/V8 caveat.
+- [ ] Re-run `spike_run()` on Wasmtime 51 and Chrome with the rebuilt kernel.
+- [ ] Measure whether OCCT with `-msimd128` produces `v128` code and whether it
+  changes tessellation/fillet timings.
+- [ ] Keep the legacy kernel only as a web fallback if the native rebuild slips.
+- [ ] Remove or feature-gate the `spike_*` exports once the harness is automated.
+
+## Reproduction
+
+See [`occt-wasm-spikes.md`](occt-wasm-spikes.md) for the full command set. The
+short version:
+
+```sh
+# build (cross image)
+cargo build -p ferrocad_occt_wasm --target wasm32-unknown-unknown --release
+
+# Node
+node -e 'const fs=require("fs"); const b=fs.readFileSync(process.argv[1]);
+const m=new WebAssembly.Module(b); const e=new WebAssembly.Instance(m,{}).exports;
+const p=e.spike_run(); console.log(p, Number(p&0xffffffffn));' \
+  target/wasm-cargo/wasm32-unknown-unknown/release/ferrocad_occt_wasm.wasm
+
+# Wasmtime
+wasmtime run --invoke spike_run \
+  target/wasm-cargo/wasm32-unknown-unknown/release/ferrocad_occt_wasm.wasm
+
+# size / SIMD
+wasm-opt -Oz --strip-debug -o /tmp/occt-oz.wasm <wasm>
+wasm-opt --print /tmp/occt-oz.wasm | grep -E 'v128|i32x4|f32x4' || echo 'no SIMD'
+```
+
+The artifacts are in `target/wasm-cargo/...` and `/tmp/spike1/`; they are not
+committed.

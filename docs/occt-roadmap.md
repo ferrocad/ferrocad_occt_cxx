@@ -356,21 +356,37 @@ Caveats:
   tessellate, STEP/BRep round-trip, error containment).
 - Run **Spike #1** (EH matrix) and **Spike #2** (`ferrocad_wasm` stub & SIMD
   audit).
-- Lock `manifest.json`'s `wasm_eh`, imports, SIMD result, and toolchain.
-- **Exit:** a recorded winner for both spikes; no trap on foreign-edge/null-handle
-  cases; zero WASI imports.
+- **Results (2026-12-02):** Spike #2 passed (zero imports, 40 triangles,
+  foreign-edge/null-handle errors contained; no SIMD in the current OCCT
+  archives). Spike #1's legacy arm runs in Node/Chrome but fails on Wasmtime
+  51/40/35/29; Binaryen 133+ `--translate-to-exnref` produces a module that
+  passes Wasmtime 51, Chrome 157, and Node 25. See
+  [`occt-wasm-spike-results.md`](occt-wasm-spike-results.md).
+- Locked: `wasm_eh = exnref`. The `--translate-to-exnref` bridge is the interim
+  path for the existing legacy `libc++abi`/OCCT archives; the native `exnref`
+  rebuild is Phase 1 work, not a Phase 0 blocker.
+- **Exit (met 2026-12-02 via the exnref bridge):** a Wasmtime-loadable kernel;
+  no trap on foreign-edge/null-handle cases; zero WASI imports. Node 22's older
+  V8 rejects the translated types, so the minimum browser runtime is Node 25+.
 
 ### Phase 1 — first-party `ferrocad/occt-dist`
 
+- Rebuild libc++abi and the OCCT toolkits with modern `exnref` EH and
+  `-msimd128`, then re-run the same `spike_run()` harness on Wasmtime 51 and
+  headless Chrome; this removes the `--translate-to-exnref` bridge and the
+  Node 22 caveat.
 - Create the thin OCCT fork with `PATCHES.md` and an `upstream` remote.
 - Build OCCT 8.0.x with `BUILD_USE_PCH=ON`, the winning EH flags, `-msimd128`,
   `wasm-opt -Oz`, and Brotli.
 - Publish native and WASM artifacts, manifests, SBOMs, and attestations.
 - **Exit:** clean-machine consumption; tampered artifact fails; zero WASI
-  imports.
+  imports; Wasmtime 51 loads and runs the kernel.
 
 ### Phase 2 — desktop `fc-occt-wasm-host` default
 
+- No longer blocked: the Binaryen 133+ `--translate-to-exnref` bridge gives a
+  Wasmtime 51-loadable kernel today. Wire Wasmtime to the translated module
+  now; switch to the native `exnref` artifact when Phase 1 lands.
 - Implement `OcctWasmBackend` over Wasmtime with the `!Send` worker model.
 - Split the facade so `ferrocad_occt_cxx` is optional and only
   `ferrocad_occt_native` compiles C++.
@@ -418,12 +434,15 @@ Caveats:
   builds must use `fc-occt-wasm-web` with defaults off.
 - **Facade refactor.** Moving `ferrocad_occt_cxx` behind native features is a
   breaking layout change; do it before 1.0.
-- **EH matrix.** Legacy EH is deprecating; `exnref` support in
-  LLVM/wasm-opt/Wasmtime/browsers is unproven until Spike #1.
-- **Stub audit.** A new OCCT entry point can pull in a new WASI import; CI must
-  assert zero imports.
-- **SIMD.** `-msimd128` on the bridge does not vectorize OCCT objects built
-  without it; measure before claiming a speedup.
+- **EH matrix.** Legacy EH is rejected by Wasmtime 51/40/35/29; the current
+  wasi-sdk libc++abi emits legacy `try`. `--translate-to-exnref` (Binaryen 133+)
+  unblocks `fc-occt-wasm-host` today; the native `exnref` libc++abi + OCCT
+  rebuild removes the bridge and the Node 22 V8 caveat. Browser runtimes still
+  accept the untranslated legacy module.
+- **Stub audit.** The current path achieves zero imports; a new OCCT entry point
+  can still pull in a new WASI import, so CI must assert the import allowlist.
+- **SIMD.** The current OCCT archives contain no SIMD. `-msimd128` on the bridge
+  does not vectorize them; rebuild OCCT with SIMD before claiming a speedup.
 - **Brotli/streaming.** Verify `Content-Encoding: br` +
   `Content-Type: application/wasm` preserves streaming in the target browsers.
 - **Browser cancellation.** `worker.terminate()` loses the kernel instance;
