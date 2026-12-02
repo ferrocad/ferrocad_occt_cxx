@@ -302,9 +302,46 @@ mod inner {
             m: i32,
             tolerance: f64,
         );
+        pub fn HandleGeomBSplineCurve_IncreaseDegree(
+            curve: Pin<&mut Handle_Geom_BSplineCurve>,
+            degree: i32,
+        ) -> Result<()>;
+        pub fn HandleGeomBSplineCurve_IncreaseMultiplicity(
+            curve: Pin<&mut Handle_Geom_BSplineCurve>,
+            index: i32,
+            m: i32,
+        ) -> Result<()>;
+        /// C++ overload of the three-argument `IncreaseMultiplicity`; the C++ shim
+        /// keeps the same name and resolves by arity.
+        #[cxx_name = "HandleGeomBSplineCurve_IncreaseMultiplicity"]
+        pub fn HandleGeomBSplineCurve_IncreaseMultiplicity_range(
+            curve: Pin<&mut Handle_Geom_BSplineCurve>,
+            from_index: i32,
+            to_index: i32,
+            m: i32,
+        ) -> Result<()>;
+        pub fn HandleGeomBSplineCurve_IncrementMultiplicity(
+            curve: Pin<&mut Handle_Geom_BSplineCurve>,
+            from_index: i32,
+            to_index: i32,
+            mult_increment: i32,
+        ) -> Result<()>;
+        pub fn HandleGeomBSplineCurve_InsertKnots(
+            curve: Pin<&mut Handle_Geom_BSplineCurve>,
+            knots: &TColStd_Array1OfReal,
+            multiplicities: &TColStd_Array1OfInteger,
+            tolerance: f64,
+            add: bool,
+        ) -> Result<()>;
         pub fn HandleGeomBSplineCurve_SetKnots(
             curve: Pin<&mut Handle_Geom_BSplineCurve>,
             knots: &TColStd_Array1OfReal,
+        ) -> Result<()>;
+        pub fn HandleGeomBSplineCurve_SetKnot(
+            curve: Pin<&mut Handle_Geom_BSplineCurve>,
+            index: i32,
+            value: f64,
+            multiplicity: i32,
         ) -> Result<()>;
         /// The expanded knot sequence (`Geom_BSplineCurve::KnotSequence`).
         pub fn HandleGeomBSplineCurve_KnotSequence(

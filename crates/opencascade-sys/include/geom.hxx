@@ -328,10 +328,66 @@ inline void HandleGeomBSplineCurve_InsertKnot(Handle_Geom_BSplineCurve &curve, d
   curve->InsertKnot(u, m, tolerance);
 }
 
+inline void HandleGeomBSplineCurve_IncreaseDegree(Handle_Geom_BSplineCurve &curve, int degree) {
+  try {
+    curve->IncreaseDegree(degree);
+  } catch (const Standard_Failure &e) {
+    geom_rethrow(e);
+  }
+}
+
+inline void HandleGeomBSplineCurve_IncreaseMultiplicity(Handle_Geom_BSplineCurve &curve, int index,
+                                                        int m) {
+  try {
+    curve->IncreaseMultiplicity(index, m);
+  } catch (const Standard_Failure &e) {
+    geom_rethrow(e);
+  }
+}
+
+inline void HandleGeomBSplineCurve_IncreaseMultiplicity(Handle_Geom_BSplineCurve &curve,
+                                                        int from_index, int to_index, int m) {
+  try {
+    curve->IncreaseMultiplicity(from_index, to_index, m);
+  } catch (const Standard_Failure &e) {
+    geom_rethrow(e);
+  }
+}
+
+inline void HandleGeomBSplineCurve_IncrementMultiplicity(Handle_Geom_BSplineCurve &curve,
+                                                         int from_index, int to_index,
+                                                         int mult_increment) {
+  try {
+    curve->IncrementMultiplicity(from_index, to_index, mult_increment);
+  } catch (const Standard_Failure &e) {
+    geom_rethrow(e);
+  }
+}
+
+inline void HandleGeomBSplineCurve_InsertKnots(Handle_Geom_BSplineCurve &curve,
+                                               const TColStd_Array1OfReal &knots,
+                                               const TColStd_Array1OfInteger &multiplicities,
+                                               double tolerance, bool add) {
+  try {
+    curve->InsertKnots(knots, multiplicities, tolerance, add);
+  } catch (const Standard_Failure &e) {
+    geom_rethrow(e);
+  }
+}
+
 inline void HandleGeomBSplineCurve_SetKnots(Handle_Geom_BSplineCurve &curve,
                                             const TColStd_Array1OfReal &knots) {
   try {
     curve->SetKnots(knots);
+  } catch (const Standard_Failure &e) {
+    geom_rethrow(e);
+  }
+}
+
+inline void HandleGeomBSplineCurve_SetKnot(Handle_Geom_BSplineCurve &curve, int index,
+                                           double value, int multiplicity) {
+  try {
+    curve->SetKnot(index, value, multiplicity);
   } catch (const Standard_Failure &e) {
     geom_rethrow(e);
   }

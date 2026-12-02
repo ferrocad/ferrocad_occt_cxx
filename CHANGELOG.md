@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.4.2 (2026-12-02)
+
+Adds the B-spline curve editing shims used by FerroCAD's Part curves. All six
+wrap existing `Geom_BSplineCurve` mutators, take `Pin<&mut Handle_Geom_BSplineCurve>`
+so the curve is edited in place, and translate `Standard_Failure` into
+`Result<()>`:
+
+* `HandleGeomBSplineCurve_IncreaseDegree(curve, degree)`
+* `HandleGeomBSplineCurve_IncreaseMultiplicity(curve, index, m)` (2-argument
+  overload)
+* `HandleGeomBSplineCurve_IncreaseMultiplicity(curve, from_index, to_index, m)`
+  (3-argument overload; exposed in Rust as
+  `HandleGeomBSplineCurve_IncreaseMultiplicity_range`, same C++ symbol
+  resolved by arity)
+* `HandleGeomBSplineCurve_IncrementMultiplicity(curve, from_index, to_index, mult_increment)`
+* `HandleGeomBSplineCurve_InsertKnots(curve, knots, multiplicities, tolerance, add)`
+* `HandleGeomBSplineCurve_SetKnot(curve, index, value, multiplicity)`
+
+`Geom_BSplineCurve` lives in **TKG3d**, which both the native and prebuilt wasm
+OCCT 8.0.1 images already link, so no OCCT rebuild is needed for this release.
+
 ## v0.3 (2026-08-22)
 
 (sorry this is basically a paste of auto-generated github release notes)
