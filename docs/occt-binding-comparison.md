@@ -11,6 +11,9 @@ subject; architecture is.
 The scope is Rust bindings and Rust/WASM bindings. `occt.ts`, `opencascade.js`
 and `occt-import-js` appear only where they clarify the WASM boundary.
 
+For the target architecture and rollout plan that follows from this comparison,
+see [`occt-roadmap.md`](occt-roadmap.md).
+
 ## Sources inspected
 
 | Project | Revision | What was read |

@@ -51,6 +51,9 @@ This repository also carries a curated catalogue of the Rust OCCT ecosystem:
 - [`docs/occt-binding-comparison.md`](docs/occt-binding-comparison.md) —
   source-level comparison of the bindings: architecture, ownership, errors,
   WASM, what this fork should borrow, and the common ground between projects.
+- [`docs/occt-roadmap.md`](docs/occt-roadmap.md) — desired state and phased
+  rollout: provenance-verified kernel bundles, PCH/unity builds, modular WASM
+  bundles, and an optional zero-C++ WASM backend.
 
 Scope is Rust OCCT bindings, including Rust/WASM and OCCT-to-WebAssembly
 bindings, plus the projects that consume them. Non-WASM, non-Rust bindings are

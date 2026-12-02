@@ -5,7 +5,9 @@ machine-readable catalogue is [`occt-crates.json`](occt-crates.json) and
 [`occt-projects.json`](occt-projects.json); the generated table is
 [`occt-crates.md`](occt-crates.md). For the source-level comparison of binding
 architecture, ownership, errors and WASM, see
-[`occt-binding-comparison.md`](occt-binding-comparison.md). Last reviewed 2026-12-02.*
+[`occt-binding-comparison.md`](occt-binding-comparison.md). For the target
+architecture and phased rollout, see [`occt-roadmap.md`](occt-roadmap.md). Last
+reviewed 2026-12-02.*
 
 Scope: Rust bindings to OpenCASCADE Technology (OCCT), including Rust/WASM and
 OCCT-to-WebAssembly bindings, plus the projects that consume them. Non-WASM,
