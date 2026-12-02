@@ -32,5 +32,11 @@ mod inner {
         ) -> bool;
         pub fn ComputeModel(self: Pin<&mut IGESControl_Writer>);
         pub fn write_iges(writer: Pin<&mut IGESControl_Writer>, filename: String) -> bool;
+        pub fn write_iges_stream(writer: Pin<&mut IGESControl_Writer>, out: &mut Vec<u8>) -> bool;
+        pub fn read_iges_stream(
+            reader: Pin<&mut IGESControl_Reader>,
+            name: String,
+            data: &[u8],
+        ) -> IFSelect_ReturnStatus;
     }
 }

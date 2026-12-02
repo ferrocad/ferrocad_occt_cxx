@@ -34,5 +34,14 @@ mod inner {
             writer: Pin<&mut STEPControl_Writer>,
             filename: String,
         ) -> IFSelect_ReturnStatus;
+        pub fn write_step_stream(
+            writer: Pin<&mut STEPControl_Writer>,
+            out: &mut Vec<u8>,
+        ) -> IFSelect_ReturnStatus;
+        pub fn read_step_stream(
+            reader: Pin<&mut STEPControl_Reader>,
+            name: String,
+            data: &[u8],
+        ) -> IFSelect_ReturnStatus;
     }
 }

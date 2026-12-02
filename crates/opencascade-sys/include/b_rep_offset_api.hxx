@@ -1,5 +1,6 @@
 #include <BRepAlgo_Image.hxx>
 #include <BRepBuilderAPI_TransitionMode.hxx>
+#include <BRepOffsetAPI_MakeEvolved.hxx>
 #include <BRepOffset_MakeOffset.hxx>
 #include <BRepOffsetAPI_MakeOffset.hxx>
 #include <BRepOffsetAPI_MakeOffsetShape.hxx>
@@ -7,10 +8,13 @@
 #include <BRepOffsetAPI_MakePipeShell.hxx>
 #include <BRepOffsetAPI_MakeThickSolid.hxx>
 #include <BRepOffsetAPI_ThruSections.hxx>
+#include <GeomAbs_JoinType.hxx>
 #include <Law_Function.hxx>
 #include <Standard_Failure.hxx>
 #include <TopTools_ListOfShape.hxx>
+#include <TopoDS.hxx>
 #include <TopoDS_Shape.hxx>
+#include <TopoDS_Wire.hxx>
 #include <bindings_common.hxx>
 #include <stdexcept>
 
@@ -42,4 +46,12 @@ inline void BRepOffsetAPI_MakeOffsetShape_PerformByJoin(BRepOffsetAPI_MakeOffset
 inline const BRepAlgo_Image &
 BRepOffsetAPI_MakeOffsetShape_OffsetEdgesFromShapes(const BRepOffsetAPI_MakeOffsetShape &self) {
   return self.MakeOffset().OffsetEdgesFromShapes();
+}
+
+// `BRepOffsetAPI_MakeEvolved` for upstream's `Shape.makeEvolved`.
+inline std::unique_ptr<BRepOffsetAPI_MakeEvolved> BRepOffsetAPI_MakeEvolved_new(
+    const TopoDS_Shape &spine, const TopoDS_Shape &profile, GeomAbs_JoinType join,
+    bool axe_prof, bool solid, bool prof_on_spine, double tolerance) {
+  return std::unique_ptr<BRepOffsetAPI_MakeEvolved>(new BRepOffsetAPI_MakeEvolved(
+      spine, TopoDS::Wire(profile), join, axe_prof, solid, prof_on_spine, tolerance));
 }

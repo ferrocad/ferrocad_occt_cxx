@@ -144,5 +144,18 @@ mod inner {
         pub fn BRepOffsetAPI_MakeOffsetShape_OffsetEdgesFromShapes(
             shape: &BRepOffsetAPI_MakeOffsetShape,
         ) -> &BRepAlgo_Image;
+
+        type BRepOffsetAPI_MakeEvolved;
+        pub fn BRepOffsetAPI_MakeEvolved_new(
+            spine: &TopoDS_Shape,
+            profile: &TopoDS_Shape,
+            join: GeomAbs_JoinType,
+            axe_prof: bool,
+            solid: bool,
+            prof_on_spine: bool,
+            tolerance: f64,
+        ) -> UniquePtr<BRepOffsetAPI_MakeEvolved>;
+        pub fn Shape(self: Pin<&mut BRepOffsetAPI_MakeEvolved>) -> &TopoDS_Shape;
+        pub fn IsDone(self: &BRepOffsetAPI_MakeEvolved) -> bool;
     }
 }

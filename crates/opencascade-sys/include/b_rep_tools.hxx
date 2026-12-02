@@ -68,3 +68,11 @@ inline std::unique_ptr<TopoDS_Shape> BRepTools_ReShape_Apply(BRepTools_ReShape &
                                                              const TopAbs_ShapeEnum until) {
   return std::unique_ptr<TopoDS_Shape>(new TopoDS_Shape(reshape.Apply(shape, until)));
 }
+
+// The shape-set table dump behind upstream's `Shape.dumpToString`
+// (`BRepTools::Dump`).
+inline rust::String dump_to_string(const TopoDS_Shape &shape) {
+  std::ostringstream stream;
+  BRepTools::Dump(shape, stream);
+  return rust::String(stream.str());
+}

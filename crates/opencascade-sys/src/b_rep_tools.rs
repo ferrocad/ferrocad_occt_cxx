@@ -32,6 +32,9 @@ mod inner {
         pub fn write_brep_bytes(shape: &TopoDS_Shape, out: &mut Vec<u8>);
         pub fn read_brep_bytes(data: &[u8]) -> UniquePtr<TopoDS_Shape>;
 
+        #[cxx_name = "dump_to_string"]
+        pub fn dump_to_string(shape: &TopoDS_Shape) -> String;
+
         type BRepTools_ReShape;
         #[cxx_name = "construct_unique"]
         pub fn BRepTools_ReShape_new() -> UniquePtr<BRepTools_ReShape>;

@@ -32,6 +32,7 @@ const OCCT_LIBS: &[&str] = &[
     "TKBool",
     "TKBO",
     "TKOffset",
+    "TKHLR",
     "TKXSBase",
     "TKCAF",
     "TKLCAF",
@@ -183,7 +184,7 @@ fn main() {
     }
 
     // TODO(bschwind) - Iterate over the src/ directory to populate this.
-    let rust_bridges = [
+    let mut rust_bridges: Vec<&str> = vec![
         "src/b_rep.rs",
         "src/b_rep_adaptor.rs",
         "src/b_rep_algo.rs",
@@ -246,12 +247,18 @@ fn main() {
         "src/topo_ds.rs",
     ];
 
+    // HLR needs `TKHLR`, which the prebuilt wasm kernel does not carry, so the
+    // bridge is desktop-only (the module is cfg-gated to match).
+    if !is_wasm {
+        rust_bridges.push("src/hlr_appli.rs");
+    }
+
     // The bridge headers and the OCCT-8 compatibility shim are build inputs too.
     // Without this, a header-only edit is invisible to cargo and links against
     // stale objects (the bridge loop below only tracks the `.rs` files).
     println!("cargo:rerun-if-changed=include");
 
-    let mut build = cxx_build::bridges(rust_bridges);
+    let mut build = cxx_build::bridges(rust_bridges.iter().copied());
 
     if is_windows_gnu {
         build.define("OCC_CONVERT_SIGNALS", "TRUE");
