@@ -564,6 +564,22 @@ inline void Geom_Surface_Bounds(const Handle_Geom_Surface &surface, double &u1, 
   surface->Bounds(u1, u2, v1, v2);
 }
 
+inline bool Geom_Surface_IsUPeriodic(const Handle_Geom_Surface &surface) {
+  return surface->IsUPeriodic();
+}
+
+inline bool Geom_Surface_IsVPeriodic(const Handle_Geom_Surface &surface) {
+  return surface->IsVPeriodic();
+}
+
+inline double Geom_Surface_UPeriod(const Handle_Geom_Surface &surface) {
+  return surface->UPeriod();
+}
+
+inline double Geom_Surface_VPeriod(const Handle_Geom_Surface &surface) {
+  return surface->VPeriod();
+}
+
 inline std::unique_ptr<Handle_Geom_BSplineSurface> Geom_BSplineSurface_new(
     const TColgp_Array2OfPnt &poles, const TColStd_Array1OfReal &uknots,
     const TColStd_Array1OfReal &vknots, const TColStd_Array1OfInteger &umults,
@@ -670,6 +686,157 @@ HandleGeomBSplineSurface_UKnotSequence(const Handle_Geom_BSplineSurface &surface
 inline const TColStd_Array1OfReal &
 HandleGeomBSplineSurface_VKnotSequence(const Handle_Geom_BSplineSurface &surface) {
   return surface->VKnotSequence();
+}
+
+inline void HandleGeomBSplineSurface_IncreaseDegree(Handle_Geom_BSplineSurface &surface,
+                                                    int u_degree, int v_degree) {
+  try {
+    surface->IncreaseDegree(u_degree, v_degree);
+  } catch (const Standard_Failure &e) {
+    geom_rethrow(e);
+  }
+}
+
+inline void HandleGeomBSplineSurface_IncreaseUMultiplicity(Handle_Geom_BSplineSurface &surface,
+                                                           int u_index, int m) {
+  try {
+    surface->IncreaseUMultiplicity(u_index, m);
+  } catch (const Standard_Failure &e) {
+    geom_rethrow(e);
+  }
+}
+
+inline void HandleGeomBSplineSurface_IncreaseUMultiplicity(Handle_Geom_BSplineSurface &surface,
+                                                           int from_index, int to_index, int m) {
+  try {
+    surface->IncreaseUMultiplicity(from_index, to_index, m);
+  } catch (const Standard_Failure &e) {
+    geom_rethrow(e);
+  }
+}
+
+inline void HandleGeomBSplineSurface_IncreaseVMultiplicity(Handle_Geom_BSplineSurface &surface,
+                                                           int v_index, int m) {
+  try {
+    surface->IncreaseVMultiplicity(v_index, m);
+  } catch (const Standard_Failure &e) {
+    geom_rethrow(e);
+  }
+}
+
+inline void HandleGeomBSplineSurface_IncreaseVMultiplicity(Handle_Geom_BSplineSurface &surface,
+                                                           int from_index, int to_index, int m) {
+  try {
+    surface->IncreaseVMultiplicity(from_index, to_index, m);
+  } catch (const Standard_Failure &e) {
+    geom_rethrow(e);
+  }
+}
+
+inline void HandleGeomBSplineSurface_IncrementUMultiplicity(Handle_Geom_BSplineSurface &surface,
+                                                            int from_index, int to_index, int step) {
+  try {
+    surface->IncrementUMultiplicity(from_index, to_index, step);
+  } catch (const Standard_Failure &e) {
+    geom_rethrow(e);
+  }
+}
+
+inline void HandleGeomBSplineSurface_IncrementVMultiplicity(Handle_Geom_BSplineSurface &surface,
+                                                            int from_index, int to_index, int step) {
+  try {
+    surface->IncrementVMultiplicity(from_index, to_index, step);
+  } catch (const Standard_Failure &e) {
+    geom_rethrow(e);
+  }
+}
+
+inline void HandleGeomBSplineSurface_InsertUKnots(Handle_Geom_BSplineSurface &surface,
+                                                  const TColStd_Array1OfReal &knots,
+                                                  const TColStd_Array1OfInteger &multiplicities,
+                                                  double tolerance, bool add) {
+  try {
+    surface->InsertUKnots(knots, multiplicities, tolerance, add);
+  } catch (const Standard_Failure &e) {
+    geom_rethrow(e);
+  }
+}
+
+inline void HandleGeomBSplineSurface_InsertVKnots(Handle_Geom_BSplineSurface &surface,
+                                                  const TColStd_Array1OfReal &knots,
+                                                  const TColStd_Array1OfInteger &multiplicities,
+                                                  double tolerance, bool add) {
+  try {
+    surface->InsertVKnots(knots, multiplicities, tolerance, add);
+  } catch (const Standard_Failure &e) {
+    geom_rethrow(e);
+  }
+}
+
+inline bool HandleGeomBSplineSurface_RemoveUKnot(Handle_Geom_BSplineSurface &surface, int index,
+                                                 int m, double tolerance) {
+  try {
+    return surface->RemoveUKnot(index, m, tolerance);
+  } catch (const Standard_Failure &e) {
+    geom_rethrow(e);
+    return false;
+  }
+}
+
+inline bool HandleGeomBSplineSurface_RemoveVKnot(Handle_Geom_BSplineSurface &surface, int index,
+                                                 int m, double tolerance) {
+  try {
+    return surface->RemoveVKnot(index, m, tolerance);
+  } catch (const Standard_Failure &e) {
+    geom_rethrow(e);
+    return false;
+  }
+}
+
+inline void HandleGeomBSplineSurface_SetPoleRow(Handle_Geom_BSplineSurface &surface, int u_index,
+                                                const TColgp_Array1OfPnt &poles,
+                                                const TColStd_Array1OfReal &weights) {
+  try {
+    surface->SetPoleRow(u_index, poles, weights);
+  } catch (const Standard_Failure &e) {
+    geom_rethrow(e);
+  }
+}
+
+inline void HandleGeomBSplineSurface_SetPoleRow(Handle_Geom_BSplineSurface &surface, int u_index,
+                                                const TColgp_Array1OfPnt &poles) {
+  try {
+    surface->SetPoleRow(u_index, poles);
+  } catch (const Standard_Failure &e) {
+    geom_rethrow(e);
+  }
+}
+
+inline void HandleGeomBSplineSurface_SetWeightRow(Handle_Geom_BSplineSurface &surface, int u_index,
+                                                  const TColStd_Array1OfReal &weights) {
+  try {
+    surface->SetWeightRow(u_index, weights);
+  } catch (const Standard_Failure &e) {
+    geom_rethrow(e);
+  }
+}
+
+inline void HandleGeomBSplineSurface_ExchangeUV(Handle_Geom_BSplineSurface &surface) {
+  try {
+    surface->ExchangeUV();
+  } catch (const Standard_Failure &e) {
+    geom_rethrow(e);
+  }
+}
+
+inline void HandleGeomBSplineSurface_Segment(Handle_Geom_BSplineSurface &surface, double u1,
+                                             double u2, double v1, double v2, double u_tolerance,
+                                             double v_tolerance) {
+  try {
+    surface->Segment(u1, u2, v1, v2, u_tolerance, v_tolerance);
+  } catch (const Standard_Failure &e) {
+    geom_rethrow(e);
+  }
 }
 
 inline std::unique_ptr<Handle_Geom_BSplineSurface>

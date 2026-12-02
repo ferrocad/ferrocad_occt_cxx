@@ -403,6 +403,10 @@ mod inner {
             v1: &mut f64,
             v2: &mut f64,
         );
+        pub fn Geom_Surface_IsUPeriodic(surface: &Handle_Geom_Surface) -> bool;
+        pub fn Geom_Surface_IsVPeriodic(surface: &Handle_Geom_Surface) -> bool;
+        pub fn Geom_Surface_UPeriod(surface: &Handle_Geom_Surface) -> f64;
+        pub fn Geom_Surface_VPeriod(surface: &Handle_Geom_Surface) -> f64;
         pub fn Geom_BSplineSurface_new(
             poles: &TColgp_Array2OfPnt,
             uknots: &TColStd_Array1OfReal,
@@ -479,6 +483,110 @@ mod inner {
         pub fn HandleGeomBSplineSurface_VKnotSequence(
             surface: &Handle_Geom_BSplineSurface,
         ) -> &TColStd_Array1OfReal;
+
+        // B-spline surface mutators
+        pub fn HandleGeomBSplineSurface_IncreaseDegree(
+            surface: Pin<&mut Handle_Geom_BSplineSurface>,
+            u_degree: i32,
+            v_degree: i32,
+        ) -> Result<()>;
+        pub fn HandleGeomBSplineSurface_IncreaseUMultiplicity(
+            surface: Pin<&mut Handle_Geom_BSplineSurface>,
+            u_index: i32,
+            m: i32,
+        ) -> Result<()>;
+        /// C++ overload of the three-argument `IncreaseUMultiplicity`; the C++
+        /// shim keeps the same name and resolves by arity.
+        #[cxx_name = "HandleGeomBSplineSurface_IncreaseUMultiplicity"]
+        pub fn HandleGeomBSplineSurface_IncreaseUMultiplicity_range(
+            surface: Pin<&mut Handle_Geom_BSplineSurface>,
+            from_index: i32,
+            to_index: i32,
+            m: i32,
+        ) -> Result<()>;
+        pub fn HandleGeomBSplineSurface_IncreaseVMultiplicity(
+            surface: Pin<&mut Handle_Geom_BSplineSurface>,
+            v_index: i32,
+            m: i32,
+        ) -> Result<()>;
+        /// C++ overload of the three-argument `IncreaseVMultiplicity`; the C++
+        /// shim keeps the same name and resolves by arity.
+        #[cxx_name = "HandleGeomBSplineSurface_IncreaseVMultiplicity"]
+        pub fn HandleGeomBSplineSurface_IncreaseVMultiplicity_range(
+            surface: Pin<&mut Handle_Geom_BSplineSurface>,
+            from_index: i32,
+            to_index: i32,
+            m: i32,
+        ) -> Result<()>;
+        pub fn HandleGeomBSplineSurface_IncrementUMultiplicity(
+            surface: Pin<&mut Handle_Geom_BSplineSurface>,
+            from_index: i32,
+            to_index: i32,
+            step: i32,
+        ) -> Result<()>;
+        pub fn HandleGeomBSplineSurface_IncrementVMultiplicity(
+            surface: Pin<&mut Handle_Geom_BSplineSurface>,
+            from_index: i32,
+            to_index: i32,
+            step: i32,
+        ) -> Result<()>;
+        pub fn HandleGeomBSplineSurface_InsertUKnots(
+            surface: Pin<&mut Handle_Geom_BSplineSurface>,
+            knots: &TColStd_Array1OfReal,
+            multiplicities: &TColStd_Array1OfInteger,
+            tolerance: f64,
+            add: bool,
+        ) -> Result<()>;
+        pub fn HandleGeomBSplineSurface_InsertVKnots(
+            surface: Pin<&mut Handle_Geom_BSplineSurface>,
+            knots: &TColStd_Array1OfReal,
+            multiplicities: &TColStd_Array1OfInteger,
+            tolerance: f64,
+            add: bool,
+        ) -> Result<()>;
+        pub fn HandleGeomBSplineSurface_RemoveUKnot(
+            surface: Pin<&mut Handle_Geom_BSplineSurface>,
+            index: i32,
+            m: i32,
+            tolerance: f64,
+        ) -> Result<bool>;
+        pub fn HandleGeomBSplineSurface_RemoveVKnot(
+            surface: Pin<&mut Handle_Geom_BSplineSurface>,
+            index: i32,
+            m: i32,
+            tolerance: f64,
+        ) -> Result<bool>;
+        pub fn HandleGeomBSplineSurface_SetPoleRow(
+            surface: Pin<&mut Handle_Geom_BSplineSurface>,
+            u_index: i32,
+            poles: &TColgp_Array1OfPnt,
+            weights: &TColStd_Array1OfReal,
+        ) -> Result<()>;
+        /// C++ overload of `SetPoleRow` without weights; same C++ symbol
+        /// resolved by arity.
+        #[cxx_name = "HandleGeomBSplineSurface_SetPoleRow"]
+        pub fn HandleGeomBSplineSurface_SetPoleRow_no_weights(
+            surface: Pin<&mut Handle_Geom_BSplineSurface>,
+            u_index: i32,
+            poles: &TColgp_Array1OfPnt,
+        ) -> Result<()>;
+        pub fn HandleGeomBSplineSurface_SetWeightRow(
+            surface: Pin<&mut Handle_Geom_BSplineSurface>,
+            u_index: i32,
+            weights: &TColStd_Array1OfReal,
+        ) -> Result<()>;
+        pub fn HandleGeomBSplineSurface_ExchangeUV(
+            surface: Pin<&mut Handle_Geom_BSplineSurface>,
+        ) -> Result<()>;
+        pub fn HandleGeomBSplineSurface_Segment(
+            surface: Pin<&mut Handle_Geom_BSplineSurface>,
+            u1: f64,
+            u2: f64,
+            v1: f64,
+            v2: f64,
+            u_tolerance: f64,
+            v_tolerance: f64,
+        ) -> Result<()>;
         pub fn downcast_to_bspline_surface(
             surface: &Handle_Geom_Surface,
         ) -> UniquePtr<Handle_Geom_BSplineSurface>;

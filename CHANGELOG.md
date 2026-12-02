@@ -1,5 +1,45 @@
 # Changelog
 
+## v0.4.3 (2026-12-02)
+
+Adds `Geom_Surface` periodicity getters and the first batch of
+`Geom_BSplineSurface` editing shims used by FerroCAD's Part surfaces. The
+mutators take `Pin<&mut Handle_Geom_BSplineSurface>` so the surface is edited in
+place, and translate `Standard_Failure` into `Result<...>`.
+
+Periodicity getters (plain `&Handle_Geom_Surface`):
+
+* `Geom_Surface_IsUPeriodic(surface)`
+* `Geom_Surface_IsVPeriodic(surface)`
+* `Geom_Surface_UPeriod(surface)`
+* `Geom_Surface_VPeriod(surface)`
+
+`Geom_BSplineSurface` mutators:
+
+* `HandleGeomBSplineSurface_IncreaseDegree(surface, u_degree, v_degree)`
+* `HandleGeomBSplineSurface_IncreaseUMultiplicity(surface, u_index, m)`
+* `HandleGeomBSplineSurface_IncreaseUMultiplicity_range(surface, from_index, to_index, m)`
+  (same C++ symbol name, 3-argument overload resolved by arity)
+* `HandleGeomBSplineSurface_IncreaseVMultiplicity(surface, v_index, m)`
+* `HandleGeomBSplineSurface_IncreaseVMultiplicity_range(surface, from_index, to_index, m)`
+  (same C++ symbol name, 3-argument overload resolved by arity)
+* `HandleGeomBSplineSurface_IncrementUMultiplicity(surface, from_index, to_index, step)`
+* `HandleGeomBSplineSurface_IncrementVMultiplicity(surface, from_index, to_index, step)`
+* `HandleGeomBSplineSurface_InsertUKnots(surface, knots, multiplicities, tolerance, add)`
+* `HandleGeomBSplineSurface_InsertVKnots(surface, knots, multiplicities, tolerance, add)`
+* `HandleGeomBSplineSurface_RemoveUKnot(surface, index, m, tolerance) -> Result<bool>`
+* `HandleGeomBSplineSurface_RemoveVKnot(surface, index, m, tolerance) -> Result<bool>`
+* `HandleGeomBSplineSurface_SetPoleRow(surface, u_index, poles, weights)`
+* `HandleGeomBSplineSurface_SetPoleRow_no_weights(surface, u_index, poles)`
+  (same C++ symbol name, 3-argument overload resolved by arity)
+* `HandleGeomBSplineSurface_SetWeightRow(surface, u_index, weights)`
+* `HandleGeomBSplineSurface_ExchangeUV(surface)`
+* `HandleGeomBSplineSurface_Segment(surface, u1, u2, v1, v2, u_tolerance, v_tolerance)`
+
+`Geom_BSplineSurface` and `Geom_Surface` live in **TKG3d**, which both the
+native and prebuilt wasm OCCT 8.0.1 images already link, so no OCCT rebuild is
+needed for this release.
+
 ## v0.4.2 (2026-12-02)
 
 Adds the B-spline curve editing shims used by FerroCAD's Part curves. All six
