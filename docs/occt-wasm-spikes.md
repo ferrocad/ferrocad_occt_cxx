@@ -224,7 +224,9 @@ the browser import object, and the "no WASI polyfill" claim.
 - A classification table in `ferrocad/docs/project/research/ferrocad-wasm-stubs.md`
   (or an equivalent note in this repository).
 - Updated `crates/ferrocad_wasm` and its README/contract comments.
-- A CI test that inspects the final module's imports.
+- A CI test that inspects the final module's imports:
+  `tools/wasm_imports.py --check` in the `wasm` job (zero imports, documented
+  exports), with `tools/test_wasm_imports.py` covering the linter.
 - A note in `occt-wasm-spec-v2.md` resolving whether a non-WASI libc build is
   required (expected: no; the link-time stubs are the mechanism, unless a new
   OCCT entry point makes them untenable).
@@ -272,10 +274,12 @@ Keep the raw, optimized, and Brotli files plus their SHA-256 digests.
 Run Spike #1 first: the EH choice changes the object files and therefore the
 import list that Spike #2 audits.
 
-**2026-12-02 outcome:** Spike #2 met its exit. Spike #1's legacy arm is
-browser-only; the Binaryen 133+ `--translate-to-exnref` bridge passes Wasmtime
-51, Chrome 157, and Node 25, with Node 22 as a V8 caveat. The native
-libc++abi/OCCT `exnref` rebuild remains Phase 1 work. See the results document.
+**2026-12-02 outcome:** Spike #2 met its exit, including the CI import gate
+(`tools/wasm_imports.py --check`, plus the `--features spike` export check).
+Spike #1's legacy arm is browser-only; the Binaryen 133+ `--translate-to-exnref`
+bridge passes Wasmtime 51, Chrome 157, and Node 25, with Node 22 as a V8 caveat.
+The native libc++abi/OCCT `exnref` rebuild remains Phase 1 work. See the results
+document.
 
 ## 5. Decision log
 
@@ -283,8 +287,9 @@ Record one row per spike in the PR or a `docs/project/record/` note:
 
 | Date | Spike | Arm/result | Evidence | Decision | Follow-up |
 | --- | --- | --- | --- | --- | --- |
-| | EH matrix | | | | |
-| | Stub audit | | | | |
+| 2026-12-02 | EH matrix | Legacy EH: Node 22 / Chrome 157 pass; Wasmtime 51/40/35/29 fail | `legacy_exceptions feature required for try instruction`; Wasmtime 35's `-W legacy-exceptions` still rejects the module | Not usable for the desktop host | Legacy kernel stays web-only |
+| 2026-12-02 | EH matrix | Exnref via Binaryen 133+ `--translate-to-exnref`: Wasmtime 51, Chrome 157, Node 25 pass | `spike_run` = `40 / 1 / 3 / 1 / 40`; Node 22 fails `expected (ref exn), got exnref` | `wasm_eh = exnref`; the bridge is the interim desktop path | Native exnref + SIMD rebuild in Phase 1 |
+| 2026-12-02 | Stub audit | Zero imports; 13 WASI symbols are exports | `WebAssembly.Module.imports` empty; STEP pulls `path_filestat_get`, now stubbed | Empty import allowlist; keep `ferrocad_wasm::install()` | CI gate: `tools/wasm_imports.py --check` in the `wasm` job |
 
 ## 6. References
 

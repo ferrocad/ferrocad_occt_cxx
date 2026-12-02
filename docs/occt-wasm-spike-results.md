@@ -247,13 +247,29 @@ measuring STEP-heavy models and browser TTI before committing to `io-step.wasm`.
 - [x] Translate the legacy module with `--translate-to-exnref` and run it on
   Wasmtime 51, Chrome 157, and Node 25.
 - [x] Add the STEP round-trip export and re-measure the single-module payload.
+- [x] Feature-gate the `spike_*` exports behind `--features spike` and automate
+  the import/export gate: `tools/wasm_imports.py --check` runs in the `wasm` CI
+  job and fails on any undocumented import or missing spike export.
 - [ ] Build libc++abi (and the OCCT toolkits) with modern EH in
   `ferrocad/occt-dist` to remove the Node 22/V8 caveat.
 - [ ] Re-run `spike_run()` on Wasmtime 51 and Chrome with the rebuilt kernel.
 - [ ] Measure whether OCCT with `-msimd128` produces `v128` code and whether it
   changes tessellation/fillet timings.
 - [ ] Keep the legacy kernel only as a web fallback if the native rebuild slips.
-- [ ] Remove or feature-gate the `spike_*` exports once the harness is automated.
+
+## Automated contract
+
+`tools/wasm_imports.py` reads sections 2 and 7 of the binary directly, so the
+`wasm` CI job needs no `wasm-tools`, `wasm-objdump`, or Node. It asserts:
+
+- zero imports (the allowlist is empty); and
+- the presence of `occt_init`, `filleted_box_triangles`, and, for the
+  `--features spike` build, `spike_run`, the two foreign-edge probes,
+  `null_handle_error`, and `step_roundtrip_triangles`.
+
+`tools/test_wasm_imports.py` covers the linter itself (a real import must fail,
+a clean module must pass). The default module keeps the spike exports out; CI
+builds with `--features spike` to run the gate.
 
 ## Reproduction
 
@@ -262,17 +278,22 @@ short version:
 
 ```sh
 # build (cross image)
-cargo build -p ferrocad_occt_wasm --target wasm32-unknown-unknown --release
+cargo build -p ferrocad_occt_wasm --target wasm32-unknown-unknown --release --features spike
 
-# Node
+# Node (translated module)
 node -e 'const fs=require("fs"); const b=fs.readFileSync(process.argv[1]);
 const m=new WebAssembly.Module(b); const e=new WebAssembly.Instance(m,{}).exports;
-const p=e.spike_run(); console.log(p, Number(p&0xffffffffn));' \
-  target/wasm-cargo/wasm32-unknown-unknown/release/ferrocad_occt_wasm.wasm
+const p=e.spike_run(); console.log(p, Number(p&0xffffffffn));' /tmp/occt-exnref.wasm
 
-# Wasmtime
-wasmtime run --invoke spike_run \
-  target/wasm-cargo/wasm32-unknown-unknown/release/ferrocad_occt_wasm.wasm
+# Wasmtime (translated module; the raw legacy module is rejected)
+wasm-opt -Oz --strip-debug --all-features --disable-compact-imports \
+  --translate-to-exnref -o /tmp/occt-exnref.wasm \
+  target/wasm32-unknown-unknown/release/ferrocad_occt_wasm.wasm
+wasmtime run -W exceptions=y --invoke spike_run /tmp/occt-exnref.wasm
+
+# structural gate
+python3 tools/wasm_imports.py --check --require-export spike_run \
+  target/wasm32-unknown-unknown/release/ferrocad_occt_wasm.wasm
 
 # size / SIMD
 wasm-opt -Oz --strip-debug -o /tmp/occt-oz.wasm <wasm>

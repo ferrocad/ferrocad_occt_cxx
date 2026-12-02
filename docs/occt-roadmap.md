@@ -365,6 +365,9 @@ Caveats:
 - Locked: `wasm_eh = exnref`. The `--translate-to-exnref` bridge is the interim
   path for the existing legacy `libc++abi`/OCCT archives; the native `exnref`
   rebuild is Phase 1 work, not a Phase 0 blocker.
+- Automated the zero-import contract: `tools/wasm_imports.py --check` in the
+  `wasm` CI job reads the linked module's import/export sections (no
+  `wasm-tools`/Node needed), and the spike exports are behind `--features spike`.
 - **Exit (met 2026-12-02 via the exnref bridge):** a Wasmtime-loadable kernel;
   no trap on foreign-edge/null-handle cases; zero WASI imports. Node 22's older
   V8 rejects the translated types, so the minimum browser runtime is Node 25+.

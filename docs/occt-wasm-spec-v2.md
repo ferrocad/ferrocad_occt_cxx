@@ -416,7 +416,9 @@ both `fc-occt-wasm-host` (Wasmtime) and `fc-occt-wasm-web` (headless Chrome):
 - **Payload budget:** CI tracks and enforces the maximum compressed `.wasm.br`
   size per release.
 - **Imports:** final module has zero `wasi_snapshot_preview1.*` imports. New
-  OCCT entry points must be audited and stubbed (the STEP path added
+  OCCT entry points must re-run the audit; `tools/wasm_imports.py --check` (in
+  the `wasm` CI job) fails on any undocumented import or missing spike export,
+  and a new symbol is stubbed in `ferrocad_wasm` (the STEP path added
   `path_filestat_get`).
 
 ## 8. Blocking pre-implementation spikes
