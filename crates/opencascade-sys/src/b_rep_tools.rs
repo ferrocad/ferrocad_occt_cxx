@@ -25,9 +25,9 @@ mod inner {
         fn outer_wire(face: &TopoDS_Face) -> UniquePtr<TopoDS_Wire>;
 
         #[cxx_name = "write_brep_text"]
-        pub fn write(shape: &TopoDS_Shape, path: String) -> bool;
+        pub fn write_text(shape: &TopoDS_Shape, path: String) -> bool;
         #[cxx_name = "read_brep_text"]
-        pub fn read(path: String) -> UniquePtr<TopoDS_Shape>;
+        pub fn read_text(path: String) -> UniquePtr<TopoDS_Shape>;
 
         pub fn write_brep_bytes(shape: &TopoDS_Shape, out: &mut Vec<u8>);
         pub fn read_brep_bytes(data: &[u8]) -> UniquePtr<TopoDS_Shape>;
