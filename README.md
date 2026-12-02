@@ -52,8 +52,14 @@ This repository also carries a curated catalogue of the Rust OCCT ecosystem:
   source-level comparison of the bindings: architecture, ownership, errors,
   WASM, what this fork should borrow, and the common ground between projects.
 - [`docs/occt-roadmap.md`](docs/occt-roadmap.md) — desired state and phased
-  rollout: provenance-verified kernel bundles, PCH/unity builds, modular WASM
-  bundles, and an optional zero-C++ WASM backend.
+  rollout: provenance-verified kernel bundles, PCH/unity builds, a freestanding
+  WASM kernel, and an optional zero-C++ WASM default.
+- [`docs/occt-wasm-spec-v2.md`](docs/occt-wasm-spec-v2.md) — WebAssembly kernel
+  and host specification (v2): freestanding `wasm32-unknown-unknown`, Wasmtime
+  desktop worker, browser split-worker topology, and provenance.
+- [`docs/occt-wasm-spikes.md`](docs/occt-wasm-spikes.md) — pre-implementation
+  spike plan: WASM EH matrix and `ferrocad_wasm` stub/SIMD audit, with
+  measurements and acceptance criteria.
 
 Scope is Rust OCCT bindings, including Rust/WASM and OCCT-to-WebAssembly
 bindings, plus the projects that consume them. Non-WASM, non-Rust bindings are
