@@ -38,14 +38,15 @@ definitions in `ferrocad_wasm`.
 
 What exists today:
 
-- **Kernel artifacts come from `ferrocad/occt-dist`** — releases `v8.0.1-r1` and
-  `v8.0.2-r1`, built from the pinned upstream tag with `wasi-sdk` 33, native
-  `exnref`, `-msimd128`, and rebuilt `libc++`/`libc++abi`. Each release also
-  carries native Linux/Windows/macOS prefixes, a `manifest.json` per target, a
-  CycloneDX SBOM per artifact, and SLSA build provenance. There is no
-  third-party prebuilt and no container image in the chain. **The wasm prefix
-  in those tags is not yet linkable by a real C++ consumer** (see §8.2); the
-  native prefixes are unaffected.
+- **Kernel artifacts come from `ferrocad/occt-dist`** — releases `v8.0.1-r1`,
+  `v8.0.2-r1` and `v8.0.2-r2`, built from the pinned upstream tag with
+  `wasi-sdk` 33, native `exnref`, `-msimd128`, and rebuilt
+  `libc++`/`libc++abi`/`libunwind`. Each release also carries native
+  Linux/Windows/macOS prefixes, a `manifest.json` per target, a CycloneDX SBOM
+  per artifact, and SLSA build provenance. There is no third-party prebuilt and
+  no container image in the chain. **Use `v8.0.2-r2` or later**: the wasm prefix
+  in the earlier tags ships a reduced `libc++` that no real C++ consumer can
+  link (see §8.2).
 - **Consumers fetch a pinned release, not a moving target.**
   `ferrocad/tools/wasm-prepare.sh` downloads the release asset, verifies its
   SHA-256 against the release manifest (`wasm_eh = exnref`), keeps the manifest
@@ -155,7 +156,7 @@ prefix manifest plus the workspace build.
 | C++ standard | C++17 | Required by OCCT 8.0.x |
 | SIMD | `-msimd128` | The `occt-dist` prefix is built with it, so `simd128 = true` and Wasmtime's `wasm_simd` has something to run |
 | Exception handling | `exnref` | Native in `occt-dist`; no post-link translation. The Binaryen `--translate-to-exnref` bridge remains only for the archived cadrum baseline |
-| Signalling | `-mllvm -wasm-enable-sjlj` on the OCCT build | OCCT defines `OCC_CONVERT_SIGNALS` on Unix, so `OCC_CATCH_SIGNALS` expands to `setjmp`; without this flag the objects reference a symbol wasi-libc never defines |
+| Signal conversion | `OCC_CONVERT_SIGNALS` is **not** defined for WASI | OCCT's `OCC_CATCH_SIGNALS` would otherwise expand to `setjmp`; WASI has no signals, and LLVM 22's SJLJ lowering miscompiles at least one caller (an invalid `br_table`). The signal path is compiled out, so no OCCT translation unit needs SJLJ. |
 | CI acceleration | `BUILD_USE_PCH=ON` + stamped prefixes | Keeps the matrix cheap on OCCT patch releases (§2.4) |
 | Stubs | `ferrocad_wasm` | Resolves pure-compute libc/malloc/math symbols internally; final module has **zero** host imports. New OCCT entry points may need new stubs (STEP needed `path_filestat_get`) |
 | Size optimization | `--gc-sections`, `wasm-opt -Oz`, symbol strip, Brotli `-q 11` | Shrinks the payload and speeds AOT compilation |
@@ -174,7 +175,7 @@ spike plan; it is useful for deltas, not as an acceptance target. Current facts:
 | --- | --- |
 | Wasm prefix tarball (`v8.0.1-r1`) | 44,727,148 B, 48 toolkits, `include/opencascade/`, `lib/libTK*.a` + `libc++`/`libc++abi`/`libunwind` |
 | Native prefixes | Linux/Windows/macOS shared, 30–35 MB per tarball |
-| Linked `.wasm` | Measured per release by `ferrocad_occt_wasm`; was 3.53 MB Brotli with STEP in the single-module spike |
+| Linked `.wasm` | Measured per release by `ferrocad_occt_wasm`. Against the `v8.0.2-r2` prefix (`--features spike`): 24,472,745 B raw, 15,631,046 B with `wasm-opt -Oz --strip-debug`, 3,598,383 B Brotli (`-q 11`) |
 | Toolchains | `wasi-sdk` 33.0 (`LLVM 22.1.0`, `wasi-libc` 161b3195) |
 
 The `.wasm` is **not** an `occt-dist` asset: the distribution publishes the
@@ -256,12 +257,20 @@ because they are not obvious and each one was a real failure:
    `istream`/`locale`/`mutex`, and OCCT's `Standard_Dump` needs
    `std::stringstream`. Check with
    `llvm-nm --defined-only libc++.a | grep basic_ostream`.
-6. **OCCT must be built with `-mllvm -wasm-enable-sjlj`.** OCCT defines
-   `OCC_CONVERT_SIGNALS` on Unix (`adm/cmake/occt_defs_flags.cmake`), so
-   `OCC_CATCH_SIGNALS` expands to `setjmp(...)`; wasi-libc declares `setjmp`
-   under `-fwasm-exceptions` but only `libsetjmp.a` defines `__wasm_setjmp`, and
-   the backend only rewrites the call when this flag is on.
-7. **Verify, do not assume.** CI links the module and inspects it
+6. **OCCT must not define `OCC_CONVERT_SIGNALS` for WASI.** On Unix it turns
+   `OCC_CATCH_SIGNALS` into `setjmp()`/`longjmp()` calls in many TUs. WASI has no
+   signals, our `OSD_signal` handlers are stubbed, and LLVM 22's SJLJ lowering
+   miscompiles `BRepCheck_ParallelAnalyzer` into an invalid `br_table` that both
+   Wasmtime and Binaryen reject — so the patch queue gates the definition on
+   `CMAKE_SYSTEM_NAME STREQUAL "WASI"` and no OCCT TU calls `setjmp`. The probe
+   still builds a `setjmp` case with `-mllvm -wasm-enable-sjlj -lsetjmp`, so the
+   toolchain's support is verified for code that genuinely needs it.
+7. **Compile the bridge with the same EH encoding.** The consumer's C++ flags
+   need `-fwasm-exceptions -fexceptions -mllvm -wasm-use-legacy-eh=false`.
+   Without the last one, any weak inline OCCT function the bridge instantiates
+   (e.g. `TopoDS_Builder::MakeWire`) is emitted with legacy `try` and the whole
+   module is rejected at load time.
+8. **Verify, do not assume.** CI links the module and inspects it
    (`tools/wasm_imports.py --check`); the prefix's own probe uses `<sstream>`,
    `std::mutex` and `setjmp` so a regression fails at the artifact, not in a
    consumer.
@@ -502,37 +511,44 @@ are in [`occt-wasm-spike-results.md`](occt-wasm-spike-results.md).
 | EH matrix | `exnref` wins; the legacy arm is browser-only (Wasmtime 51/40/35/29 reject it). Binaryen 133+ `--translate-to-exnref` was the interim desktop bridge. | `wasm_eh = exnref`, native in `occt-dist` |
 | Stub and SIMD audit | Zero imports; the cadrum archives carried no SIMD (the `occt-dist` rebuild added it) | Empty import allowlist, one optimized module |
 
-### 8.2 Current blockers
+### 8.2 Blockers
 
-1. **`occt-dist` runtime completeness.** `v8.0.1-r1` and `v8.0.2-r1` ship a
-   reduced `libc++.a` (33 members, 500 KB, no `ios`/`iostream`/`ostream`/
-   `mutex`; wasi-sdk's own is 54 members / 8.7 MB), so no real C++ consumer can
-   link — `Standard_Dump` needs `std::stringstream`. Fix: mirror wasi-sdk 33's
-   **own** `wasm32-wasip1` libc++ configuration (localization, filesystem and std
-   streams on) and swap only the EH flags. **Do not** compile it for
-   `wasm32-wasip1-threads` or with `-matomics`: that emits `memory.atomic.*`,
-   which makes the browser module require `SharedArrayBuffer` (COOP/COEP) and
-   fail in ordinary web contexts. Diff the archive member list and the key
-   symbols against wasi-sdk's `eh/libc++.a` before publishing.
-2. **`setjmp` lowering.** The shipped OCCT objects reference `setjmp` (§2.5
-   item 6) but were built without `-mllvm -wasm-enable-sjlj`, so nothing defines
-   it. Build with that flag — it lowers `setjmp`/`longjmp` onto Wasm EH — and
-   then verify on the rebuilt prefix that the lowered code is `exnref`
-   (`try_table`), not the legacy encoding: `check-eh-probe.sh` already rejects a
-   legacy `try`, and Wasmtime 51 must still load the module.
-3. **Probe coverage.** `kernel/eh_probe.cpp` must exercise `<sstream>`,
-   `std::mutex` and `setjmp`, **after** the flag above is on, and
-   `check-eh-probe.sh` should assert the expected `libc++` members. Expect the
-   emulation archives to surface one or two new
-   `wasi_snapshot_preview1` imports on the first real link;
-   `tools/wasm_imports.py --check` flags them immediately, and they get stubbed
-   in `ferrocad_wasm`.
-4. **Publisher.** `ferrocad_occt_cxx` 0.4.4 (the `occt-dist`-only link layout,
-   `-bundle` runtime archives, sysroot emulation archives) is committed but
-   unpublished until the wasm link passes locally.
+**Closed in `occt-dist` `v8.0.2-r2` (2026-12-03):**
+
+1. ✅ **Runtime completeness.** The runtimes now mirror wasi-sdk 33's own
+   `wasm32-wasip1` configuration (threads/pthread API, filesystem, localization,
+   ABI 2) plus the four LLVM patches wasi-sdk applies, and `libunwind` is built
+   with them. `libc++.a` has the SDK's 54 members, verified by a member diff in
+   `check-eh-probe.sh`; the prefix stays on the non-atomics target, so no
+   `memory.atomic.*` reaches a browser.
+2. ✅ **`setjmp`.** Rather than lower it, the patch queue disables
+   `OCC_CONVERT_SIGNALS` for WASI (§2.5 item 6): WASI has no signals, and LLVM
+   22's SJLJ pass miscompiles an OCCT TU. The archives contain zero `setjmp`
+   references, and the probe keeps a `setjmp` case with `-mllvm
+   -wasm-enable-sjlj -lsetjmp` to prove the toolchain still supports it.
+3. ✅ **Probe coverage.** `kernel/eh_probe.cpp` exercises `<sstream>`,
+   `std::mutex`, `setjmp` and SIMD; `check-eh-probe.sh` asserts the member list,
+   the `ostream`/`locale`/`mutex` symbols, `try_table` without legacy `try`, no
+   `memory.atomic.*`, and that all five probes return 1 under Wasmtime 51.
+4. ✅ **Publisher.** `ferrocad_occt_cxx` 0.4.4 is on crates.io; the workspace
+   resolves it and a clean wasm build of `ferrocad_occt_wasm` links with zero
+   imports.
+
+**Remaining:**
+
 5. **Host crate and module asset.** `fc-occt-wasm-host` and the linked
    `.wasm`/`.wasm.br` asset do not exist yet; `ferrocad_occt_wasm` is still a
    smoke-test `cdylib` with the spike exports.
+6. **STEP export traps in the linked kernel.** With the r2 prefix, `spike_run`
+   is `40 / 1 / 3 / 1 / 40` and the module has zero imports on Wasmtime 51,
+   Node 25 and Chrome 157, but `step_roundtrip_triangles` terminates inside
+   `STEPControl_Writer::Transfer` (`XSAlgo_ShapeProcessor::PrepareForTransfer`
+   → `Interface_Static::IVal("xstep.cascade.unit")`). The binding returns a
+   plain status, so the escaping C++ exception reaches `std::terminate` before
+   Rust can see it. Next step: make the STEP bindings return `Result` (0.4.5)
+   so the message is visible, then decide between a locale/unit-initialisation
+   patch and an artifact-build fix. Fillet, booleans and the error-containment
+   probes are unaffected.
 
 ## 9. Open decisions
 
