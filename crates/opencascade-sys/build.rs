@@ -39,10 +39,10 @@ const OCCT_LIBS: &[&str] = &[
     "TKXCAF",
 ];
 
-/// The OCCT toolkits linked into the prebuilt wasm kernel: cadrum's
-/// `occt-8_0_1_rev3-wasm32_unknown_unknown`, plus the `TKFeat` archive FerroCAD
-/// builds itself (see `crates/ferrocad_web/README.md`). The kernel is headless: no
-/// visualization, OCAF, IGES or STL toolkits.
+/// The OCCT toolkits linked into the prebuilt wasm kernel: FerroCAD's
+/// `occt-dist` prefix (`wasm32-unknown-unknown`, modern `exnref` EH). The kernel
+/// is headless: no visualization, OCAF, IGES or STL toolkits. `TKFeat` is part
+/// of it, so `GeometryBackend::split_shape` links without a side build.
 const OCCT_WASM_LIBS: &[&str] = &[
     "TKernel",
     "TKMath",
@@ -124,15 +124,14 @@ fn main() {
 
     if is_wasm {
         // Prebuilt wasm kernel: static archives, plus the libc++/EH runtime the
-        // tarball ships for its wasi-sdk build. `libc++.a` is linked by
+        // occt-dist prefix ships for its wasi-sdk build. `libc++.a` is linked by
         // `link-cplusplus` as `-lc++` through the search path above.
         //
-        // `TKFeat` is the exception: cadrum's tarball prunes BRepFeat/LocOpe
-        // (their own API never needs them), so the archive has to be built into
-        // the kernel first. It is only 35 translation units and they compile
-        // against the kernel's own headers with its wasi-sdk, so no OCCT rebuild
-        // is involved (see the README). Without it, `split_shape` — reachable
-        // from the `GeometryBackend` vtable — does not link.
+        // `TKFeat` is the exception: older kernels (cadrum's tarball) pruned
+        // BRepFeat/LocOpe (their own API never needs them), so the archive had to
+        // be built into the kernel first. occt-dist ships it, but the check stays
+        // so a pruned prefix fails with an explanation rather than an unresolved
+        // `split_shape`.
         let tkfeat_path = occt_config.library_dir.join("libTKFeat.a");
         let tkfeat = tkfeat_path.is_file();
         // Track the archive so that adding or deleting it re-runs this script and
@@ -294,20 +293,35 @@ fn main() {
     }
 }
 
-/// The `libcadrum_*.a` archives in the wasm tarball (`unwind`, `c++abi`, `c`),
-/// which carry the libc++/wasm-EH runtime the prebuilt OCCT was built against.
+/// The C++ runtime archives a `ferrocad/occt-dist` prefix ships: modern-EH
+/// `libc++`, `libc++abi` and `libunwind`, built from the same LLVM revision as
+/// the wasi-sdk that compiles the bridge. Order matters — `libc++` calls into
+/// `libc++abi`.
+const OCCT_DIST_RUNTIME_LIBS: &[&str] = &["c++", "c++abi", "unwind"];
+
 fn wasm_runtime_libs(library_dir: &std::path::Path) -> Vec<String> {
-    let Ok(entries) = std::fs::read_dir(library_dir) else {
-        return Vec::new();
-    };
-    let mut names: Vec<String> = entries
-        .flatten()
-        .filter_map(|entry| entry.file_name().to_str().map(str::to_owned))
-        .filter(|name| name.starts_with("libcadrum") && name.ends_with(".a"))
-        .map(|name| name["lib".len()..name.len() - ".a".len()].to_owned())
-        .collect();
-    names.sort();
-    names
+    // cadrum's tarball (the pre-`occt-dist` kernel) prefixes its archives.
+    let cadrum: Vec<String> = std::fs::read_dir(library_dir)
+        .map(|entries| {
+            entries
+                .flatten()
+                .filter_map(|entry| entry.file_name().to_str().map(str::to_owned))
+                .filter(|name| name.starts_with("libcadrum") && name.ends_with(".a"))
+                .map(|name| name["lib".len()..name.len() - ".a".len()].to_owned())
+                .collect()
+        })
+        .unwrap_or_default();
+    if !cadrum.is_empty() {
+        let mut names = cadrum;
+        names.sort();
+        return names;
+    }
+
+    OCCT_DIST_RUNTIME_LIBS
+        .iter()
+        .filter(|lib| library_dir.join(format!("lib{lib}.a")).is_file())
+        .map(|lib| (*lib).to_owned())
+        .collect()
 }
 
 struct OcctConfig {
@@ -317,24 +331,23 @@ struct OcctConfig {
 }
 
 impl OcctConfig {
-    /// The prebuilt wasm32 kernel (cadrum's
-    /// `occt-8_0_1_rev3-wasm32_unknown_unknown`).
+    /// The prebuilt wasm32 kernel: a `ferrocad/occt-dist` wasm prefix.
     ///
-    /// There is no CMake probe on wasm: the tarball is an install tree, so the
-    /// layout is known. Point `OCCT_WASM_ROOT` at the extracted directory. The
-    /// tarball is built with wasi-sdk 33 (`--target=wasm32-wasip1`,
-    /// `-fwasm-exceptions`), so the bridge must be compiled with the same
-    /// toolchain; the `ghcr.io/lzpel/cross-wasm32-unknown-unknown` image provides
-    /// it.
+    /// There is no CMake probe on wasm: the release asset is an install tree, so
+    /// the layout is known. Point `OCCT_WASM_ROOT` at the extracted directory
+    /// (`tools/wasm-prepare.sh` in the workspace fetches and verifies the pinned
+    /// release). The prefix is built with wasi-sdk against `--target=wasm32-wasip1`
+    /// and `-fwasm-exceptions`, so the bridge must be compiled with the same
+    /// toolchain — same wasi-sdk version and LLVM revision.
     fn detect_wasm() -> Self {
         println!("cargo:rerun-if-env-changed=OCCT_WASM_ROOT");
         let root = std::env::var_os("OCCT_WASM_ROOT").unwrap_or_else(|| {
             panic!(
                 "building for wasm32 needs a prebuilt OCCT kernel.\n\
-                 Download https://github.com/lzpel/cadrum/releases/download/occt-8_0_1_rev3/\
-                 occt-8_0_1_rev3-wasm32_unknown_unknown.tar.gz, extract it, and set \
-                 OCCT_WASM_ROOT to the extracted directory. Build it inside the \
-                 ghcr.io/lzpel/cross-wasm32-unknown-unknown image."
+                 Run `. tools/wasm-prepare.sh && prepare_wasm_kernel` at the workspace root \
+                 (it downloads the pinned https://github.com/ferrocad/occt-dist release, verifies \
+                 its manifest, and sets OCCT_WASM_ROOT), then build inside a wasi-sdk matching \
+                 the prefix's modern-EH libc++."
             )
         });
         let root = std::path::PathBuf::from(root);
@@ -342,9 +355,17 @@ impl OcctConfig {
         let library_dir = root.join("lib");
         if !library_dir.join("libTKernel.a").is_file() {
             panic!(
-                "OCCT_WASM_ROOT ({}) does not look like the prebuilt wasm kernel: \
+                "OCCT_WASM_ROOT ({}) does not look like a wasm OCCT prefix: \
                  expected lib/libTKernel.a and include/opencascade",
                 root.display()
+            );
+        }
+        let runtime_libs = wasm_runtime_libs(&library_dir);
+        if runtime_libs.is_empty() {
+            panic!(
+                "OCCT_WASM_ROOT ({}) ships no C++ runtime archives: expected cadrum's \
+                 libcadrum_*.a, or a ferrocad/occt-dist prefix with libc++.a and libc++abi.a",
+                library_dir.display()
             );
         }
         let version = std::fs::read_to_string(include_dir.join("Standard_Version.hxx"))

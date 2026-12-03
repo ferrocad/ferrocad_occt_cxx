@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.4.4 (2026-12-03)
+
+Link the wasm kernel against FerroCAD's own [`occt-dist`](https://github.com/ferrocad/occt-dist)
+prefix instead of cadrum's tarball.
+
+The prefix ships the modern-EH `libc++`, `libc++abi` and `libunwind` it was built
+with, so `wasm_runtime_libs` links those by name (`-lc++ -lc++abi -lunwind`, in
+dependency order) rather than cadrum's `libcadrum_*.a`. cadrum's archives are
+still detected first, so a checkout pinned to the old kernel keeps working. A
+prefix with neither fails with a message naming both layouts, because falling
+through to a sysroot's legacy-EH archives would silently produce a module that
+Wasmtime rejects.
+
+`detect_wasm`'s guidance now points at `tools/wasm-prepare.sh` (which downloads
+a pinned, manifest-verified `occt-dist` release) instead of the cadrum tarball.
+`TKFeat` is part of the prefix; the conditional stays for pruned kernels.
+
 ## v0.4.3 (2026-12-02)
 
 Adds `Geom_Surface` periodicity getters and the first batch of
