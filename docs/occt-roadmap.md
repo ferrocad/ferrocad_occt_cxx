@@ -511,6 +511,11 @@ Unblocked by `v8.0.2-r2` (complete runtimes) and `ferrocad_occt_cxx` 0.4.5.
   `Content-Type: application/wasm` preserves streaming in the target browsers.
 - **Browser cancellation.** `worker.terminate()` loses the kernel instance;
   rehydration must be fast and must not lose the document.
+- **Trap recovery.** Guest faults are traps, not process crashes; Wasmtime's
+  guard pages and signal handler keep the process alive, and a host-call panic
+  is caught. The instance is still untrusted: it must be respawned and its
+  shape ids invalidated. The automatic respawn/invalidation wiring is future
+  work; until then callers recreate the backend.
 - **Payload budget.** The optimized module is ~15.6 MB with STEP, **3.6 MB
   Brotli**; browser startup time is still to be measured.
 - **Fork maintenance.** Keep the patch queue thin; every patch needs an upstream

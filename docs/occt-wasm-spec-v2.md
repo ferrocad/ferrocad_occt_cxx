@@ -421,6 +421,13 @@ UI / app threads
   └─ Cancel calls engine.increment_epoch() (interrupts a hung fillet/boolean)
 ```
 
+- **Traps and panics are host errors.** A guest out-of-bounds access, stack
+  overflow, `unreachable`, `proc_exit` or epoch interruption becomes a wasm trap;
+  Wasmtime's guard pages and signal handler convert the native fault without
+  terminating the process. A panic in a host call is caught and returned as
+  `HostError::Panic`. Both leave the guest instance untrusted: the worker is
+  retired (or respawned) and the shape arena is rehydrated from the document.
+  Host-level faults outside the wasm regions are outside this guarantee.
 - Default 32-bit linear memory caps at 4 GB; configure `StoreLimits` per
   document.
 - Desktop-only Memory64 builds may lift that limit later; the web spec stays
@@ -523,6 +530,11 @@ both `fc-occt-wasm-host` (Wasmtime) and `fc-occt-wasm-web` (headless Chrome):
   (`BinTools`) round-trips with zero filesystem access.
 - **Error containment:** foreign edge passed to `MakeFillet::Build` and a
   null-handle dereference return structured `Err(OcctError)` without trapping.
+- **Fault containment:** a guest out-of-bounds/stack-overflow/`unreachable`/
+  `proc_exit` trap, an epoch interruption, or a host-call panic becomes a
+  `HostError`; the process survives and the instance is discarded. Invalidating
+  and rehydrating shapes after a discarded instance is the remaining wiring.
+  A native kernel has no such boundary; this is a WASM-host property.
 - **Cancellation:** Wasmtime `engine.increment_epoch()` aborts a hung operation;
   web `kernelWorker.terminate()` aborts, respawns, and preserves Document Core
   state.
