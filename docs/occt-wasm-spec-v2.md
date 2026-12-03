@@ -184,7 +184,7 @@ spike plan; it is useful for deltas, not as an acceptance target. Current facts:
 | --- | --- |
 | Wasm prefix tarball (`v8.0.1-r1`) | 44,727,148 B, 48 toolkits, `include/opencascade/`, `lib/libTK*.a` + `libc++`/`libc++abi`/`libunwind` |
 | Native prefixes | Linux/Windows/macOS shared, 30–35 MB per tarball |
-| Linked `.wasm` | Measured per release by `ferrocad_occt_wasm`. Against the `v8.0.2-r2` prefix (`--features spike`): 24,472,745 B raw, 15,631,046 B with `wasm-opt -Oz --strip-debug`, 3,598,383 B Brotli (`-q 11`) |
+| Linked `.wasm` | Packaged default module against `v8.0.2-r2`: 15,722,444 B with `wasm-opt -Oz --strip-debug`, 3,614,043 B Brotli (`-q 11`). The spike build is ~24.5 MB raw. |
 | Toolchains | `wasi-sdk` 33.0 (`LLVM 22.1.0`, `wasi-libc` 161b3195) |
 
 The `.wasm` is **not** an `occt-dist` asset: the distribution publishes the
@@ -221,6 +221,32 @@ declared. Downstream `build.rs` and loaders fail closed: the pinned hash, the
 manifest's `artifacts[].sha256`, and the bytes on disk must agree, and
 `wasm_eh` must be `exnref`.
 
+The linked module is a **workspace** release, not an `occt-dist` asset. It ships
+the raw and Brotli modules plus its own manifest:
+
+```json
+{
+  "schema": 1,
+  "kind": "wasm-kernel",
+  "abi_version": 1,
+  "occt_version": "8.0.2",
+  "target": "wasm32-unknown-unknown",
+  "wasm_eh": "exnref",
+  "simd128": true,
+  "occt_dist": { "release": "v8.0.2-r2", "manifest_sha256": "…" },
+  "artifacts": [
+    { "name": "ferrocad_occt_wasm.wasm", "sha256": "…", "size": 0 },
+    { "name": "ferrocad_occt_wasm.wasm.br", "sha256": "…", "size": 0 }
+  ]
+}
+```
+
+`ferrocad_occt_artifacts` checks the schema, ABI version, target, `wasm_eh` and
+the hash/size before `OcctWasmBackend` compiles the bytes. The check is
+fail-closed: a mismatch is an error, never a warning.
+`tools/package-kernel.sh` builds, optimizes, compresses and writes the manifest;
+the `kernel` release job attaches all three files.
+
 ### 2.4 Distribution
 
 - `ferrocad/occt-dist` builds five targets per release (wasm32 + Linux/Windows/
@@ -229,6 +255,8 @@ manifest's `artifacts[].sha256`, and the bytes on disk must agree, and
   OCCT release cannot silently change what a checkout links.
 - Branch CI restores stamped prefixes; release builds pass `cache: false`, so the
   tarballs they attest are compiled in that run.
+- The workspace release attaches the linked kernel (`.wasm`, `.wasm.br`, and
+  `manifest-kernel-…json`); the host verifies it before Wasmtime compiles it.
 - For browsers, mirror the same bytes to a stable CDN/Pages path with immutable
   content hashes. GitHub Releases is the provenance origin, not necessarily the
   browser origin; release URLs redirect and do not have ideal CORS/caching

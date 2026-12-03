@@ -119,7 +119,7 @@ wasm) inside the sandbox; the WASM boundary is `alloc`/`dealloc`/`invoke`.
 | Native kernel | OS/conda prefix; first-party native prefixes published by `occt-dist` | No `pkg-config` in the sys crate; no consumer verification of the attested native bundle |
 | WASM kernel | `occt-dist` `v8.0.2-r2` prefix (48 toolkits, native `exnref`, `-msimd128`, complete `libc++`), fetched by `tools/wasm-prepare.sh` and verified against the pinned hash + manifest | None for the link: box, fillet, booleans, STEP/BRep round-trips and the error probes run with zero imports |
 | WASM stubs | `ferrocad_wasm` defines the WASI symbols the link leaves undefined; the module has zero imports | Stub set is per-path; `tools/wasm_imports.py --check` is in CI, so a new entry point fails loudly |
-| WASM host | `ferrocad_occt_wasm_host` is the Layer 3B Wasmtime proxy; `ferrocad_occt_wasm` is the guest `cdylib` | Phase 2 slice is live: box, fillet, booleans, tessellation, STEP/BRep, placement; artifact provisioning and the facade split remain |
+| WASM host | `ferrocad_occt_wasm_host` is the Layer 3B Wasmtime proxy; `ferrocad_occt_wasm` is the guest `cdylib` | Phase 2 slice is live: box, fillet, booleans, tessellation, STEP/BRep, placement; the kernel artifact manifest/release job is wired; the facade split remains |
 | Addon host | `ferrocad_shell_wasm` runs addon bundles with `wasmi` + fuel metering | Not the OCCT kernel host; Wasmtime is a new kernel-only dependency |
 | Provenance | `occt-dist` releases from pinned upstream source with manifests, CycloneDX SBOMs and SLSA provenance; consumers pin tag + SHA-256 | No fail-closed attestation verifier in the consumer (hash + manifest check today); no thin `ferrocad/occt` fork yet |
 | Toolchain | `wasi-sdk` 33 from upstream, SHA-256 pinned per platform, no container image | Bridge and prefix must be rebuilt together when the SDK moves |
@@ -449,7 +449,8 @@ Unblocked by `v8.0.2-r2` (complete runtimes) and `ferrocad_occt_cxx` 0.4.5.
   (spec §4): one process-wide `Engine`, a dedicated thread owning the `Store`,
   `epoch_interruption` for cancellation, `cache_config_load_default()` for AOT.
 - Publish the linked `.wasm`/`.wasm.br` as workspace release assets, so the host
-  loads an artifact instead of building one.
+  loads an artifact instead of building one. **Live:** `tools/package-kernel.sh`
+  + `ferrocad_occt_artifacts` + the `kernel` release job (`manifest-kernel-wasm32-unknown-unknown.json`).
 - Split the facade so `ferrocad_occt_cxx` is optional and only
   `ferrocad_occt_native` compiles C++.
 - Make `fc-occt-wasm-host` the default feature set.
