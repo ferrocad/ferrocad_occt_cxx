@@ -295,9 +295,10 @@ fn main() {
 
 /// The C++ runtime archives a `ferrocad/occt-dist` prefix ships: modern-EH
 /// `libc++`, `libc++abi` and `libunwind`, built from the same LLVM revision as
-/// the wasi-sdk that compiles the bridge. Order matters — `libc++` calls into
-/// `libc++abi`.
-const OCCT_DIST_RUNTIME_LIBS: &[&str] = &["c++", "c++abi", "unwind"];
+/// the wasi-sdk that compiles the bridge. `c` is the wasi-libc archive, which
+/// resolves from the sysroot on the same search path. Order is the dependency
+/// order the linker needs.
+const OCCT_DIST_RUNTIME_LIBS: &[&str] = &["c++", "c++abi", "unwind", "c"];
 
 fn wasm_runtime_libs(library_dir: &std::path::Path) -> Vec<String> {
     // cadrum's tarball (the pre-`occt-dist` kernel) prefixes its archives.
@@ -319,7 +320,11 @@ fn wasm_runtime_libs(library_dir: &std::path::Path) -> Vec<String> {
 
     OCCT_DIST_RUNTIME_LIBS
         .iter()
-        .filter(|lib| library_dir.join(format!("lib{lib}.a")).is_file())
+        .filter(|lib| {
+            // `c` lives in the wasi sysroot, not the prefix, so it is always
+            // asked for; the linker decides whether it finds it.
+            *lib == "c" || library_dir.join(format!("lib{lib}.a")).is_file()
+        })
         .map(|lib| (*lib).to_owned())
         .collect()
 }
