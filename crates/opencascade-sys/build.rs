@@ -127,11 +127,10 @@ fn main() {
         // occt-dist prefix ships for its wasi-sdk build. `libc++.a` is linked by
         // `link-cplusplus` as `-lc++` through the search path above.
         //
-        // `TKFeat` is the exception: older kernels (cadrum's tarball) pruned
-        // BRepFeat/LocOpe (their own API never needs them), so the archive had to
-        // be built into the kernel first. occt-dist ships it, but the check stays
-        // so a pruned prefix fails with an explanation rather than an unresolved
-        // `split_shape`.
+        // `TKFeat` carries BRepFeat/LocOpe, which only `split_shape` (reachable
+        // from the `GeometryBackend` vtable) needs. The prefix ships it; a prefix
+        // built without the ModelingAlgorithms module gets a warning instead of
+        // an unexplained unresolved symbol.
         let tkfeat_path = occt_config.library_dir.join("libTKFeat.a");
         let tkfeat = tkfeat_path.is_file();
         // Track the archive so that adding or deleting it re-runs this script and
@@ -142,9 +141,9 @@ fn main() {
         println!("cargo:rerun-if-changed={}", tkfeat_path.display());
         if !tkfeat {
             println!(
-                "cargo:warning=the wasm kernel has no libTKFeat.a, so BRepFeat (and \
-                 `GeometryBackend::split_shape`) will not link. Build it into the kernel (README: \
-                 \"TKFeat for the wasm kernel\") or keep `ferrocad_part` off the wasm target."
+                "cargo:warning=the wasm OCCT prefix has no libTKFeat.a, so BRepFeat (and \
+                 `GeometryBackend::split_shape`) will not link. Use an occt-dist prefix that \
+                 includes the ModelingAlgorithms module."
             );
         }
         for lib in OCCT_WASM_LIBS {
@@ -154,7 +153,10 @@ fn main() {
             println!("cargo:rustc-link-lib=static={lib}");
         }
         for lib in wasm_runtime_libs(&occt_config.library_dir) {
-            println!("cargo:rustc-link-lib=static={lib}");
+            // `-bundle` keeps the runtime archives on the final link line, after
+            // the OCCT objects that reference them, instead of copying them into
+            // this crate's rlib where they would be searched too early.
+            println!("cargo:rustc-link-lib=static:-bundle={lib}");
         }
     } else {
         let lib_type = if occt_config.is_dynamic { "dylib" } else { "static" };
@@ -293,7 +295,7 @@ fn main() {
     }
 }
 
-/// The C++ runtime archives a `ferrocad/occt-dist` prefix ships: modern-EH
+/// The C++ runtime archives an `occt-dist` wasm prefix ships: modern-EH
 /// `libc++`, `libc++abi` and `libunwind`, built from the same LLVM revision as
 /// the wasi-sdk that compiles the bridge. `c` is the wasi-libc archive, which
 /// resolves from the sysroot on the same search path. Order is the dependency
@@ -301,30 +303,9 @@ fn main() {
 const OCCT_DIST_RUNTIME_LIBS: &[&str] = &["c++", "c++abi", "unwind", "c"];
 
 fn wasm_runtime_libs(library_dir: &std::path::Path) -> Vec<String> {
-    // cadrum's tarball (the pre-`occt-dist` kernel) prefixes its archives.
-    let cadrum: Vec<String> = std::fs::read_dir(library_dir)
-        .map(|entries| {
-            entries
-                .flatten()
-                .filter_map(|entry| entry.file_name().to_str().map(str::to_owned))
-                .filter(|name| name.starts_with("libcadrum") && name.ends_with(".a"))
-                .map(|name| name["lib".len()..name.len() - ".a".len()].to_owned())
-                .collect()
-        })
-        .unwrap_or_default();
-    if !cadrum.is_empty() {
-        let mut names = cadrum;
-        names.sort();
-        return names;
-    }
-
     OCCT_DIST_RUNTIME_LIBS
         .iter()
-        .filter(|lib| {
-            // `c` lives in the wasi sysroot, not the prefix, so it is always
-            // asked for; the linker decides whether it finds it.
-            *lib == "c" || library_dir.join(format!("lib{lib}.a")).is_file()
-        })
+        .filter(|lib| **lib == "c" || library_dir.join(format!("lib{lib}.a")).is_file())
         .map(|lib| (*lib).to_owned())
         .collect()
 }
@@ -365,13 +346,14 @@ impl OcctConfig {
                 root.display()
             );
         }
-        let runtime_libs = wasm_runtime_libs(&library_dir);
-        if runtime_libs.is_empty() {
-            panic!(
-                "OCCT_WASM_ROOT ({}) ships no C++ runtime archives: expected cadrum's \
-                 libcadrum_*.a, or a ferrocad/occt-dist prefix with libc++.a and libc++abi.a",
-                library_dir.display()
-            );
+        for lib in ["libc++.a", "libc++abi.a"] {
+            if !library_dir.join(lib).is_file() {
+                panic!(
+                    "OCCT_WASM_ROOT ({}) has no {lib}; the modern-EH C++ runtime must \
+                     come from the prefix, not the sysroot's legacy archives",
+                    library_dir.display()
+                );
+            }
         }
         let version = std::fs::read_to_string(include_dir.join("Standard_Version.hxx"))
             .expect("the wasm OCCT prefix is missing Standard_Version.hxx");

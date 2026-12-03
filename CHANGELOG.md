@@ -2,20 +2,20 @@
 
 ## v0.4.4 (2026-12-03)
 
-Link the wasm kernel against FerroCAD's own [`occt-dist`](https://github.com/ferrocad/occt-dist)
-prefix instead of cadrum's tarball.
+**Breaking for wasm builds:** the wasm kernel must now be a FerroCAD
+[`occt-dist`](https://github.com/ferrocad/occt-dist) prefix. The previous prebuilt
+tarball is no longer supported.
 
 The prefix ships the modern-EH `libc++`, `libc++abi` and `libunwind` it was built
 with, so `wasm_runtime_libs` links those by name (`-lc++ -lc++abi -lunwind`, in
-dependency order) rather than cadrum's `libcadrum_*.a`. cadrum's archives are
-still detected first, so a checkout pinned to the old kernel keeps working. A
-prefix with neither fails with a message naming both layouts, because falling
-through to a sysroot's legacy-EH archives would silently produce a module that
-Wasmtime rejects.
+dependency order) plus wasi-libc's `c` from the sysroot. A prefix without them
+fails with a message instead of falling through to a sysroot's legacy-EH
+archives, which would silently produce a module that Wasmtime rejects.
 
 `detect_wasm`'s guidance now points at `tools/wasm-prepare.sh` (which downloads
-a pinned, manifest-verified `occt-dist` release) instead of the cadrum tarball.
-`TKFeat` is part of the prefix; the conditional stays for pruned kernels.
+a pinned, manifest-verified `occt-dist` release). `TKFeat` is part of that
+prefix; a prefix built without ModelingAlgorithms still warns rather than
+failing at link time with an unexplained symbol.
 
 ## v0.4.3 (2026-12-02)
 
