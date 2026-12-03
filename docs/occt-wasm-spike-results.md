@@ -1,8 +1,8 @@
 # OCCT WASM spike results — 2026-12-02
 
-*Hand-written results record. Companion to
-[`occt-wasm-spikes.md`](occt-wasm-spikes.md) and
-[`occt-wasm-spec-v2.md`](occt-wasm-spec-v2.md).*
+*Hand-written results record. Companion to the archived spike plan
+([`archive/occt-wasm-spikes.md`](archive/occt-wasm-spikes.md)) and the live
+specification ([`occt-wasm-spec-v2.md`](occt-wasm-spec-v2.md)).*
 
 ## Status
 
@@ -14,6 +14,10 @@
 This is the decisive finding: the current **legacy-EH** kernel is web-only, but a
 post-link `--translate-to-exnref` pass makes it loadable on Wasmtime without a
 full OCCT rebuild. A native `exnref` + SIMD rebuild is still a Phase 1 task.
+
+**Follow-up (2026-12-03):** `occt-dist` now ships that native rebuild
+(`v8.0.1-r1`, `v8.0.2-r1`), so the bridge is retired — but the published prefix
+still cannot satisfy a consumer link. See the Phase 2 addendum at the end.
 
 ## Environment
 
@@ -250,12 +254,47 @@ measuring STEP-heavy models and browser TTI before committing to `io-step.wasm`.
 - [x] Feature-gate the `spike_*` exports behind `--features spike` and automate
   the import/export gate: `tools/wasm_imports.py --check` runs in the `wasm` CI
   job and fails on any undocumented import or missing spike export.
-- [ ] Build libc++abi (and the OCCT toolkits) with modern EH in
-  `ferrocad/occt-dist` to remove the Node 22/V8 caveat.
-- [ ] Re-run `spike_run()` on Wasmtime 51 and Chrome with the rebuilt kernel.
+- [x] Build libc++abi (and the OCCT toolkits) with modern EH in
+  `ferrocad/occt-dist`. Done (`v8.0.1-r1`, `v8.0.2-r1`), but the shipped
+  `libc++.a` is incomplete — see the addendum.
+- [ ] Re-run `spike_run()` on Wasmtime 51 and Chrome with the rebuilt kernel
+  (blocked on the addendum).
 - [ ] Measure whether OCCT with `-msimd128` produces `v128` code and whether it
   changes tessellation/fillet timings.
 - [ ] Keep the legacy kernel only as a web fallback if the native rebuild slips.
+
+## Addendum — Phase 2 link audit (2026-12-03)
+
+Phase 2 replaces the cadrum tarball with the published `occt-dist` prefix. The
+bridge compiles against the released headers and the link line is now correct,
+but the artifact does not link yet. Both defects are at artifact-build time:
+
+| Symptom | Evidence | Cause |
+| --- | --- | --- |
+| `std::basic_ostream<…>::operator<<(double)`, `std::mutex::lock`, `std::locale` undefined | `llvm-nm --defined-only libc++.a` finds none of them; the archive has **33 members / 500 KB** (wasi-sdk's own `eh/libc++.a`: 54 / 8.7 MB) | the runtimes were built with the std-streams, threads and localization groups disabled |
+| `setjmp` undefined | `libTKBO.a` alone has 12 `U setjmp`; no sysroot archive defines `setjmp` (`libsetjmp.a` defines `__wasm_setjmp`) | OCCT defines `OCC_CONVERT_SIGNALS` on Unix, so `OCC_CATCH_SIGNALS` expands to `setjmp(...)`; the objects were built without `-mllvm -wasm-enable-sjlj` |
+
+What the consumer link needs (now encoded in `ferrocad_occt_cxx`'s wasm build
+script and spec §2.5):
+
+1. runtime archives **after** the OCCT archives:
+   `-lc++ -lc++abi -lunwind -lc -lsetjmp -lwasi-emulated-{process-clocks,signal,mman,getpid}`;
+2. `static:-bundle=` so they stay on the final link line instead of being copied
+   into the rlib and scanned too early;
+3. exactly one `-lc++` request (`CXXSTDLIB` empty; `link-cplusplus`'s early copy
+   otherwise wins the dedup);
+4. `-L <prefix>/lib` before the sysroot, and **without** the sysroot's `eh/`
+   directory (that is the legacy-EH pair the old cross image pre-linked).
+
+The cross image and cadrum's tarball are gone from this path: `wasi-sdk` 33 is
+fetched from upstream (SHA-256 pinned per platform), the prefix comes from the
+pinned `occt-dist` release (hash + manifest verified), and
+`tools/wasm-prepare.sh` exports the link flags.
+
+Consequences: `ferrocad_occt_cxx` 0.4.4 stays unpublished until the link passes
+locally, and `occt-dist` needs a runtime rebuild plus `-mllvm -wasm-enable-sjlj`
+(and a probe that exercises `<sstream>`, `std::mutex` and `setjmp`) before
+tagging its next release.
 
 ## Automated contract
 
@@ -273,8 +312,8 @@ builds with `--features spike` to run the gate.
 
 ## Reproduction
 
-See [`occt-wasm-spikes.md`](occt-wasm-spikes.md) for the full command set. The
-short version:
+See [`archive/occt-wasm-spikes.md`](archive/occt-wasm-spikes.md) for the full
+command set. The short version:
 
 ```sh
 # build (cross image)

@@ -1,15 +1,24 @@
 # OCCT WASM: pre-implementation spike plan
 
-*Status: Spike #2 pass; Spike #1 exnref bridge pass, native rebuild pending.
-Companion to [`occt-wasm-spec-v2.md`](occt-wasm-spec-v2.md). Hand-written; edit
-directly. Last reviewed 2026-12-02.*
+> **Archived 2026-12-03.** Both spikes closed on 2026-12-02 and the decisions
+> they existed to make are locked (`wasm_eh = exnref`, empty import allowlist,
+> one optimized module). This file is kept unchanged as the record of what was
+> planned and why; the measurements are in
+> [`../occt-wasm-spike-results.md`](../occt-wasm-spike-results.md), and the
+> current work is tracked in
+> [`../occt-wasm-spec-v2.md`](../occt-wasm-spec-v2.md) §8 and
+> [`../occt-roadmap.md`](../occt-roadmap.md) §7. Do not execute from this file.
+
+*Status when archived: Spike #2 pass; Spike #1 exnref bridge pass, native rebuild
+pending. Companion to [`occt-wasm-spec-v2.md`](../occt-wasm-spec-v2.md).
+Hand-written; edit directly. Last reviewed 2026-12-02.*
 
 **Result (2026-12-02):** Spike #2 passes (zero imports, no SIMD, contained
 errors). Spike #1's legacy arm fails on Wasmtime, but Binaryen 133+
 `--translate-to-exnref` produces a module that passes Wasmtime 51, Chrome 157,
 and Node 25 (`40 / 1 / 3 / 1 / 40`, STEP = 12). Node 22's older V8 rejects the
 translated types. Full measurements:
-[`occt-wasm-spike-results.md`](occt-wasm-spike-results.md).
+[`../occt-wasm-spike-results.md`](../occt-wasm-spike-results.md).
 
 These two spikes are **blocking**. The exnref bridge unblocks the Wasmtime host;
 the native `exnref`/SIMD rebuild is still Phase 1 work. Do not lock
@@ -293,8 +302,8 @@ Record one row per spike in the PR or a `docs/project/record/` note:
 
 ## 6. References
 
-- [`occt-wasm-spec-v2.md`](occt-wasm-spec-v2.md) — the target specification.
-- [`occt-wasm-spike-results.md`](occt-wasm-spike-results.md) — measured
+- [`occt-wasm-spec-v2.md`](../occt-wasm-spec-v2.md) — the target specification.
+- [`occt-wasm-spike-results.md`](../occt-wasm-spike-results.md) — measured
   baseline, stub/SIMD audit, and the Wasmtime/legacy-EH finding.
 - `ferrocad/docs/project/research/web-wasm-host.md` — sizes, imports, WASI shim.
 - `ferrocad/docs/project/research/occt-8-upgrade.md` — OCCT 8 wasm baseline.

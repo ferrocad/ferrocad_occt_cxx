@@ -57,13 +57,13 @@ This repository also carries a curated catalogue of the Rust OCCT ecosystem:
 - [`docs/occt-wasm-spec-v2.md`](docs/occt-wasm-spec-v2.md) — WebAssembly kernel
   and host specification (v2): freestanding `wasm32-unknown-unknown`, Wasmtime
   desktop worker, browser split-worker topology, and provenance.
-- [`docs/occt-wasm-spikes.md`](docs/occt-wasm-spikes.md) — pre-implementation
-  spike plan: WASM EH matrix and `ferrocad_wasm` stub/SIMD audit, with
-  measurements and acceptance criteria.
 - [`docs/occt-wasm-spike-results.md`](docs/occt-wasm-spike-results.md) — measured
   results: zero imports and contained errors, the legacy-EH/Wasmtime
-  incompatibility, and the `--translate-to-exnref` bridge that unblocks the
-  Wasmtime host until the native rebuild lands.
+  incompatibility, the `--translate-to-exnref` bridge, and the Phase 2 link
+  audit of the `occt-dist` prefix.
+- [`docs/archive/occt-wasm-spikes.md`](docs/archive/occt-wasm-spikes.md) — the
+  closed pre-implementation spike plan (EH matrix and `ferrocad_wasm`
+  stub/SIMD audit), kept as the record of what was planned and why.
 
 Scope is Rust OCCT bindings, including Rust/WASM and OCCT-to-WebAssembly
 bindings, plus the projects that consume them. Non-WASM, non-Rust bindings are

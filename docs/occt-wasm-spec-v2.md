@@ -1,9 +1,8 @@
 # FerroCAD WebAssembly Kernel & Host Specification (v2)
 
-*Status: Spike #2 pass; Spike #1 exnref bridge pass (Wasmtime 51, Chrome 157,
-Node 25; Node 22 V8 rejects it). Target: OCCT 8.0.x /
-`wasm32-unknown-unknown`. Hand-written; edit directly. Last reviewed
-2026-12-02.*
+*Status: Phase 0 closed, Phase 1 released, Phase 2 in progress. Target: OCCT
+8.0.x / `wasm32-unknown-unknown`. Hand-written; edit directly. Last reviewed
+2026-12-03.*
 
 This specification defines how FerroCAD builds, verifies, packages, and executes
 its OpenCASCADE (OCCT) geometry kernel as WebAssembly across desktop
@@ -13,40 +12,58 @@ browser.
 
 *Scope: this spec spans the FerroCAD workspace. Documentation lives in
 `ferrocad_occt_cxx/docs/`; implementation lives in
-`ferrocad/crates/ferrocad_occt_wasm` and `ferrocad/crates/ferrocad_wasm`.*
+`ferrocad/crates/ferrocad_occt_wasm` and `ferrocad/crates/ferrocad_wasm`; the
+artifacts come from [`ferrocad/occt-dist`](https://github.com/ferrocad/occt-dist).*
 
-The blocking implementation decisions are in
-[`occt-wasm-spikes.md`](occt-wasm-spikes.md); measured results are in
-[`occt-wasm-spike-results.md`](occt-wasm-spike-results.md). Do not commit the
-CI matrix or the crate code until both spikes have a recorded winner.
+The pre-implementation spikes that shaped the decisions below are closed: the
+plan is archived in [`archive/occt-wasm-spikes.md`](archive/occt-wasm-spikes.md)
+and the measurements are in
+[`occt-wasm-spike-results.md`](occt-wasm-spike-results.md).
 
 > **Spike result (2026-12-02):** the legacy-EH kernel fails on Wasmtime 51, but
 > Binaryen's `--translate-to-exnref` pass produces a module that passes Wasmtime
 > 51, Chrome 157, and Node 25 (`40 / 1 / 3 / 1 / 40`, STEP = 12). Node 22's older
 > V8 rejects the translated types. Spike #2 passed: zero imports, no SIMD in the
-> current archives, and structured errors for foreign-edge/null-handle cases.
-> A native `exnref` + SIMD rebuild of OCCT and libc++abi is still Phase 1 work.
+> cadrum archives, and structured errors for foreign-edge/null-handle cases. The
+> native `exnref` + SIMD rebuild those spikes called for is now shipped by
+> `occt-dist`.
 
 ## 0. Current state and terminology
 
 "Freestanding" in this document means **the final module has zero WASI imports
-and runs with an empty import object**. It does not necessarily mean OCCT was
-compiled against a non-WASI libc. Today:
+and runs with an empty import object**. It does not mean OCCT was compiled
+against a non-WASI libc: OCCT is built with `wasi-sdk` against
+`--target=wasm32-wasip1`, and the WASI symbols the link leaves undefined are
+definitions in `ferrocad_wasm`.
 
-- OCCT is cadrum's prebuilt 8.0.1 archive built with wasi-sdk 33 as
-  `wasm32-wasip1`, with legacy wasm EH. The interim desktop path is the
-  `--translate-to-exnref` post-link pass (Binaryen 133+).
+What exists today:
+
+- **Kernel artifacts come from `ferrocad/occt-dist`** — releases `v8.0.1-r1` and
+  `v8.0.2-r1`, built from the pinned upstream tag with `wasi-sdk` 33, native
+  `exnref`, `-msimd128`, and rebuilt `libc++`/`libc++abi`. Each release also
+  carries native Linux/Windows/macOS prefixes, a `manifest.json` per target, a
+  CycloneDX SBOM per artifact, and SLSA build provenance. There is no
+  third-party prebuilt and no container image in the chain.
+- **Consumers fetch a pinned release, not a moving target.**
+  `ferrocad/tools/wasm-prepare.sh` downloads the release asset, verifies its
+  SHA-256 against the release manifest (`wasm_eh = exnref`), keeps the manifest
+  beside the prefix, and exports the wasm32 toolchain (upstream `wasi-sdk` 33,
+  pinned per platform by SHA-256) and link flags.
 - `crates/ferrocad_wasm` defines the `wasi_snapshot_preview1` symbols the link
-  leaves undefined (13 for the core path, plus `path_filestat_get` for STEP), so
-  the shipped module has no imports.
-- `crates/ferrocad_occt_wasm` is a `cdylib` smoke test (`occt_init`,
-  `filleted_box_triangles`), not yet the `OcctWasmBackend` / `OcctWebBackend`.
+  leaves undefined, so the shipped module has no imports. CI enforces it with
+  `tools/wasm_imports.py --check`.
+- `crates/ferrocad_occt_wasm` is the kernel module: `occt_init`,
+  `filleted_box_triangles`, and (behind `--features spike`) the harness exports
+  `foreign_edge_error`, `safe_foreign_edge_error`, `null_handle_error`,
+  `step_roundtrip_triangles`, and `spike_run`.
 - `crates/ferrocad_shell_wasm` hosts addon bundles with `wasmi` and fuel
   metering. That is the addon host, not the OCCT kernel host.
 
-The v2 target is a first-party freestanding module built from
-`ferrocad/occt-dist`. Spike #2 decides whether the existing link-time stubs are
-the final mechanism or whether a different libc/exception strategy is needed.
+The v2 target is a first-party freestanding module built from `occt-dist` and
+linked by `ferrocad_occt_wasm`, driven on desktop by a Wasmtime worker
+(§4) and in the browser by the split-worker topology (§5). `occt-dist` ships the
+**linkable prefix**; the `.wasm`/`.wasm.br` are produced downstream and
+published from this workspace.
 
 ### 0.1 Host distinction: `wasmi` today, Wasmtime for the kernel
 
@@ -124,78 +141,75 @@ Artifact Attestations. Runtime loaders fail closed on a policy mismatch.
 | Parameter | Value | Rationale |
 | --- | --- | --- |
 | Final module target | `wasm32-unknown-unknown` | Module-level freestanding (zero WASI imports); runs identically on Wasmtime and browsers |
-| OCCT object build | `wasi-sdk` (`wasm32-wasip1`) + `ferrocad_wasm` stubs | Proven path; stubs satisfy `wasi-libc` symbols at link time |
-| Toolchain | Digest-pinned LLVM + wasm-opt cross image | Prevents silent ABI/EH encoding drift between CI builds |
+| OCCT object build | `wasi-sdk` 33 (`wasm32-wasip1`) + `ferrocad_wasm` stubs | Stubs satisfy `wasi-libc` symbols at link time, so the module needs no WASI host |
+| Toolchain | Upstream `wasi-sdk` 33, SHA-256 pinned per platform | No container image; the same SDK revision OCCT was built with, so the bridge and the archives agree on ABI and EH encoding |
 | C++ standard | C++17 | Required by OCCT 8.0.x |
-| SIMD | `-msimd128` | Enables 128-bit WASM SIMD for the bridge/Rust side; the current OCCT archives contain no SIMD, so `simd128` is **false** until the `ferrocad/occt-dist` rebuild |
-| Exception handling | `exnref` | Native `exnref` in the Phase 1 rebuild; `--translate-to-exnref` (Binaryen 133+) is the interim bridge for existing legacy archives |
-| CI acceleration | `BUILD_USE_PCH=ON` + `sccache` | Keeps the OS/WASM matrix cheap on OCCT patch releases |
+| SIMD | `-msimd128` | The `occt-dist` prefix is built with it, so `simd128 = true` and Wasmtime's `wasm_simd` has something to run |
+| Exception handling | `exnref` | Native in `occt-dist`; no post-link translation. The Binaryen `--translate-to-exnref` bridge remains only for the archived cadrum baseline |
+| Signalling | `-mllvm -wasm-enable-sjlj` on the OCCT build | OCCT defines `OCC_CONVERT_SIGNALS` on Unix, so `OCC_CATCH_SIGNALS` expands to `setjmp`; without this flag the objects reference a symbol wasi-libc never defines |
+| CI acceleration | `BUILD_USE_PCH=ON` + stamped prefixes | Keeps the matrix cheap on OCCT patch releases (§2.4) |
 | Stubs | `ferrocad_wasm` | Resolves pure-compute libc/malloc/math symbols internally; final module has **zero** host imports. New OCCT entry points may need new stubs (STEP needed `path_filestat_get`) |
 | Size optimization | `--gc-sections`, `wasm-opt -Oz`, symbol strip, Brotli `-q 11` | Shrinks the payload and speeds AOT compilation |
 
 `-msimd128` on the bridge does not retroactively vectorize C++ objects built
-without it. The spike records whether the OCCT archives contain SIMD and whether
-enabling Wasmtime SIMD changes anything.
+without it. The prefix is now built with SIMD, so the flag is no longer
+aspirational — but verify it per release (§2.5).
 
-### 2.2 Baseline measurements
+### 2.2 Sizes and history
 
-These measurements come from the current prebuilt wasm32-wasip1 kernel, not the
-v2 freestanding rebuild. They are the baseline for the spikes, not acceptance
-targets.
+The historical baseline (cadrum's legacy-EH tarball) is recorded in
+[`occt-wasm-spike-results.md`](occt-wasm-spike-results.md) and the archived
+spike plan; it is useful for deltas, not as an acceptance target. Current facts:
 
-| Artifact | Bytes | Notes |
-| --- | ---: | --- |
-| debug `cdylib` | 39,299,928 | ~21 MB of DWARF |
-| release `cdylib` | 14,791,735 | 3m50s in the container |
-| release + `wasm-opt -Oz --strip-debug` | 10,402,652 | returns 40 triangles |
-| 13-WASI-stub shim + `wasm-opt -Oz` | 10,387,989 | zero imports; returns 40 |
-| shim + wasm-bindgen (`--target web`) | 13,468,796 | `_bg.wasm`; only `wbg` imports |
+| Item | Value |
+| --- | --- |
+| Wasm prefix tarball (`v8.0.1-r1`) | 44,727,148 B, 48 toolkits, `include/opencascade/`, `lib/libTK*.a` + `libc++`/`libc++abi`/`libunwind` |
+| Native prefixes | Linux/Windows/macOS shared, 30–35 MB per tarball |
+| Linked `.wasm` | Measured per release by `ferrocad_occt_wasm`; was 3.53 MB Brotli with STEP in the single-module spike |
+| Toolchains | `wasi-sdk` 33.0 (`LLVM 22.1.0`, `wasi-libc` 161b3195) |
 
-Current facts from the research record:
-
-- 13 `wasi_snapshot_preview1` imports; the box → fillet → tessellate path makes
-  **zero** calls to them.
-- 61 cxx bridge translation units; `wasm32` checks took 2m40s and 2m48s.
-- `wasm-opt` is not in the cross image; binaryen 120 was installed separately.
-- Brotli transfer size was not measured offline.
-
-References: `ferrocad/docs/project/research/web-wasm-host.md` §5 and §9,
-`ferrocad/docs/project/research/occt-8-upgrade.md` §2.2, and
-`ferrocad/docs/project/record/tasks/wasm-shell.md`.
+The `.wasm` is **not** an `occt-dist` asset: the distribution publishes the
+linkable prefix and its provenance, and the workspace links it.
 
 ### 2.3 Provenance and manifest
 
-Every release publishes the `.wasm`, `.wasm.br`, a Sigstore attestation bundle
-(`actions/attest`), and a machine-readable `manifest.json`:
+Every `occt-dist` release publishes, per target, the prefix tarball, a
+`manifest.json`, a CycloneDX 1.6 SBOM, and SLSA build provenance
+(`actions/attest-build-provenance`). The manifest is the contract consumers
+verify:
 
 ```json
 {
-  "occt_version": "8.0.1",
+  "schema": 1,
+  "kind": "wasm-prefix",
+  "occt_version": "8.0.2",
+  "source": { "tag": "V8_0_2", "commit": "83f9abe9…", "sha256": "4b3ecaa5…" },
   "target": "wasm32-unknown-unknown",
   "abi_version": 1,
-  "simd128": false,
+  "toolchain": { "wasi_sdk": "33.0+m", "llvm_version": "22.1.0", "llvm_commit": "4434dabb…" },
+  "modules": ["FoundationClasses", "ModelingData", "ModelingAlgorithms", "DataExchange"],
+  "toolkits": ["TKernel", "TKMath", "TKBRep", "TKTopAlgo", "…"],
   "wasm_eh": "exnref",
+  "simd128": true,
   "memory64": false,
-  "toolkits": [
-    "TKernel", "TKMath", "TKBRep", "TKTopAlgo", "TKPrim",
-    "TKBO", "TKFillet", "TKMesh", "TKDESTEP"
-  ],
-  "sha256_wasm": "<hex>",
-  "sha256_br": "<hex>"
+  "artifacts": [{ "name": "occt-8.0.2-wasm32-unknown-unknown-exnref-abi1.tar.gz", "sha256": "…", "size": 0 }],
+  "sboms": [{ "name": "sbom-occt-8.0.2-…cdx.json", "sha256": "…", "size": 0 }]
 }
 ```
 
-Downstream `build.rs` and runtime loaders must fail closed if the attestation
-does not match FerroCAD's pinned repository and workflow identity. The toolkit
-list is illustrative; the final list is the link closure selected by the bundle
-features.
+`toolkits` is enumerated from the installed prefix at package time, not
+declared. Downstream `build.rs` and loaders fail closed: the pinned hash, the
+manifest's `artifacts[].sha256`, and the bytes on disk must agree, and
+`wasm_eh` must be `exnref`.
 
 ### 2.4 Distribution
 
-- Native and WASM artifacts are produced by `ferrocad/occt-dist` from pinned
-  `ferrocad/occt` tags.
-- Publish to GitHub Releases with `actions/attest-build-provenance` plus a
-  custom `actions/attest` predicate (OCCT tag, toolkits, compiler, flags).
+- `ferrocad/occt-dist` builds five targets per release (wasm32 + Linux/Windows/
+  two macOS) from the pinned OCCT tag; release tags are `v<occt>-r<n>`.
+- Consumers pin the **tag**, not `latest`, plus the artifact SHA-256, so a newer
+  OCCT release cannot silently change what a checkout links.
+- Branch CI restores stamped prefixes; release builds pass `cache: false`, so the
+  tarballs they attest are compiled in that run.
 - For browsers, mirror the same bytes to a stable CDN/Pages path with immutable
   content hashes. GitHub Releases is the provenance origin, not necessarily the
   browser origin; release URLs redirect and do not have ideal CORS/caching
@@ -203,6 +217,48 @@ features.
 - Browsers cannot verify Sigstore at runtime. Verify at publish/CI time and pin
   content hashes in the app or npm manifest. Runtime attestation verification is
   a native/CLI feature.
+
+### 2.5 Linking a consumer against the prefix
+
+The prefix is static archives, and the order and the *number of times* each
+archive is requested decide whether the module links. The rules below are
+encoded in `ferrocad_occt_cxx`'s wasm build script; they are recorded here
+because they are not obvious and each one was a real failure:
+
+1. **Runtime archives last, and exactly once.** After the OCCT archives, emit
+   `-lc++ -lc++abi -lunwind -lc -lsetjmp -lwasi-emulated-{process-clocks,signal,mman,getpid}`
+   in that order. The `wasi-emulated-*` and `setjmp` archives pair with the
+   `-D_WASI_EMULATED_*` defines and live in the sysroot, not in the prefix
+   (`times`, `sigaction`, `mmap`, `getpid`); `libc.a` alone does not satisfy
+   them.
+2. **Keep them out of the rlib.** `cargo:rustc-link-lib=static=<lib>` bundles
+   the archive into the crate's rlib, where it is scanned before the OCCT
+   objects that need it. Use `static:-bundle=<lib>`.
+3. **Do not request `c++` twice.** `link-cplusplus` (a `cxx` dependency) emits
+   its own `-lc++`; rustc deduplicates native libraries, keeping the first
+   occurrence, which is the wrong position. Set `CXXSTDLIB` empty and let the
+   build script own the `-lc++`.
+4. **Prefix first, sysroot second, and never the sysroot's `eh/` directory.**
+   `-L <prefix>/lib -L <sysroot>/lib/wasm32-wasip1`; adding `eh/` puts the
+   legacy-EH `libc++abi`/`libunwind` ahead of the prefix's modern ones, which is
+   exactly what the pre-spike cross image did.
+5. **The prefix's `libc++` must be complete.** A reduced build (threads,
+   localization or std-streams disabled) drops `ios`/`iostream`/`ostream`/
+   `istream`/`locale`/`mutex`, and OCCT's `Standard_Dump` needs
+   `std::stringstream`. Check with
+   `llvm-nm --defined-only libc++.a | grep basic_ostream`.
+6. **OCCT must be built with `-mllvm -wasm-enable-sjlj`.** OCCT defines
+   `OCC_CONVERT_SIGNALS` on Unix (`adm/cmake/occt_defs_flags.cmake`), so
+   `OCC_CATCH_SIGNALS` expands to `setjmp(...)`; wasi-libc declares `setjmp`
+   under `-fwasm-exceptions` but only `libsetjmp.a` defines `__wasm_setjmp`, and
+   the backend only rewrites the call when this flag is on.
+7. **Verify, do not assume.** CI links the module and inspects it
+   (`tools/wasm_imports.py --check`); the prefix's own probe uses `<sstream>`,
+   `std::mutex` and `setjmp` so a regression fails at the artifact, not in a
+   consumer.
+
+Runtime note: the module is native `exnref`, so the minimum engines are Node 25+
+and Chrome 157+; Node 22's V8 rejects it. Prefer Wasmtime 51 for desktop tests.
 
 ## 3. Module ABI and memory contract
 
@@ -271,10 +327,10 @@ pub trait WasmModuleHost {
 
 ## 4. Desktop execution model (`fc-occt-wasm-host` via Wasmtime)
 
-> **Bridge, not a permanent split:** the current OCCT 8.0.1 kernel uses legacy
-> EH and Wasmtime rejects it. Use Binaryen 133+ `--translate-to-exnref` as the
-> interim desktop bridge; the native `exnref` rebuild from Phase 1 remains the
-> target. Node 22's V8 rejects the translated types; Node 25+ passes.
+> **No translation step.** The `occt-dist` prefix is native `exnref`, which
+> Wasmtime 51 loads directly, so the Binaryen `--translate-to-exnref` bridge is
+> no longer part of the path. Node 22's V8 rejects `exnref`; the minimum is
+> Node 25+/Chrome 157+, and Wasmtime 51 is the desktop test target.
 
 ### 4.1 Shared process-wide engine
 
@@ -421,66 +477,89 @@ both `fc-occt-wasm-host` (Wasmtime) and `fc-occt-wasm-web` (headless Chrome):
   and a new symbol is stubbed in `ferrocad_wasm` (the STEP path added
   `path_filestat_get`).
 
-## 8. Blocking pre-implementation spikes
+## 8. Spikes (closed) and current blockers
 
-Before committing CI or crate code:
+### 8.1 Closed spikes
 
-- **Spike #1 — WASM exception handling matrix:** `exnref` vs legacy EH vs
-  disabled + shims; build, link, run on the pinned Wasmtime and headless Chrome;
-  lock `manifest.json`'s `wasm_eh`.
-- **Spike #2 — `ferrocad_wasm` stub audit:** classify every stubbed symbol as
-  static pure-compute/allocator versus host import; drive the final module to
-  zero WASI imports; document the allowed imports.
+The pre-implementation spikes met their exit criteria on 2026-12-02 and no
+longer gate implementation. The plan is archived — do not execute from it — in
+[`archive/occt-wasm-spikes.md`](archive/occt-wasm-spikes.md); the measurements
+are in [`occt-wasm-spike-results.md`](occt-wasm-spike-results.md).
 
-See [`occt-wasm-spikes.md`](occt-wasm-spikes.md) for the matrix, commands,
-measurements, acceptance criteria, and deliverables.
+| Spike | Outcome | Locked decision |
+| --- | --- | --- |
+| EH matrix | `exnref` wins; the legacy arm is browser-only (Wasmtime 51/40/35/29 reject it). Binaryen 133+ `--translate-to-exnref` was the interim desktop bridge. | `wasm_eh = exnref`, native in `occt-dist` |
+| Stub and SIMD audit | Zero imports; the cadrum archives carried no SIMD (the `occt-dist` rebuild added it) | Empty import allowlist, one optimized module |
 
-**Outcome (2026-12-02):** Spike #2 passed. Spike #1's legacy arm is browser-only;
-Binaryen 133+ `--translate-to-exnref` passes Wasmtime 51, Chrome 157, and Node
-25, while Node 22's older V8 rejects the translated types. A native `exnref` +
-SIMD rebuild remains Phase 1 work. See
-[`occt-wasm-spike-results.md`](occt-wasm-spike-results.md) for sizes, commands,
-and the exact errors.
+### 8.2 Current blockers
+
+1. **`occt-dist` runtime completeness.** `v8.0.1-r1` and `v8.0.2-r1` ship a
+   reduced `libc++.a` (33 members, 500 KB, no `ios`/`iostream`/`ostream`/
+   `mutex`; wasi-sdk's own is 54 members / 8.7 MB), so no real C++ consumer can
+   link — `Standard_Dump` needs `std::stringstream`. Fix: build the runtimes
+   with the std-streams, threads and locale groups enabled.
+2. **`setjmp` lowering.** The shipped OCCT objects reference `setjmp` (§2.5
+   item 6) but were built without `-mllvm -wasm-enable-sjlj`, so nothing defines
+   it. Fix at artifact build time.
+3. **Probe coverage.** `kernel/eh_probe.cpp` must exercise `<sstream>`,
+   `std::mutex` and `setjmp`, and `check-eh-probe.sh` should assert the expected
+   `libc++` members, so (1) and (2) cannot ship again.
+4. **Publisher.** `ferrocad_occt_cxx` 0.4.4 (the `occt-dist`-only link layout,
+   `-bundle` runtime archives, sysroot emulation archives) is committed but
+   unpublished until the wasm link passes locally.
+5. **Host crate and module asset.** `fc-occt-wasm-host` and the linked
+   `.wasm`/`.wasm.br` asset do not exist yet; `ferrocad_occt_wasm` is still a
+   smoke-test `cdylib` with the spike exports.
 
 ## 9. Open decisions
 
-1. **EH encoding (resolved):** `wasm_eh = exnref`. Use Binaryen 133+
-   `--translate-to-exnref` as the interim bridge for legacy archives; complete
-   the native libc++abi/OCCT rebuild in Phase 1 to remove the Node 22 caveat.
-2. **SIMD (resolved for the current kernel):** the prebuilt OCCT archives
-   contain no SIMD; `simd128 = false`. Rebuild with `-msimd128` in
-   `ferrocad/occt-dist` before claiming a SIMD win.
-3. **Imports (resolved):** the final module has zero host imports. Keep the
-   allowlist empty; stub new WASI symbols (STEP added `path_filestat_get`).
-4. Node 22 support for the translated module is not required; document Node 25+
-   as the minimum for `fc-occt-wasm-host` across Node and Chrome.
-5. Pinned Wasmtime version and whether addons migrate from `wasmi` to Wasmtime.
-6. Web payload budget: the single module with STEP is 3.53 MB Brotli; defer split
-   bundles until TTI says otherwise.
-7. Cancellation and rehydration semantics for the Kernel Worker.
-8. `wasm-opt` version: use Binaryen **133+** for `--disable-compact-imports` and
-   the working `--translate-to-exnref` output.
-9. Brotli tooling and reproducible compression settings.
+1. **Pinned Wasmtime release and feature set** for `fc-occt-wasm-host`:
+   `cranelift` + `runtime` + `cache` + `std`, `wasm_simd(true)`,
+   `epoch_interruption(true)`, `cache_config_load_default()`. Measure the
+   compile-time and binary footprint before making it the default.
+2. **Addon host consolidation.** `ferrocad_shell_wasm` stays on `wasmi` unless a
+   later decision moves addons to Wasmtime as well; the two hosts have different
+   threat models (addons are untrusted compute, the kernel is our own build).
+3. **Web payload budget.** Re-measure the single module against the real
+   `occt-dist` prefix before deciding whether split bundles
+   (`io-step`/`hlr` via `BinTools`) are needed at all.
+4. **Cancellation and rehydration.** Epoch interruption on desktop;
+   `kernelWorker.terminate()` + respawn on web, rehydrating from the feature tree
+   or a BRep cache. The rehydration source is still open.
+5. **Where the linked `.wasm`/`.wasm.br` are published.** `occt-dist` ships the
+   linkable prefix; the module is a downstream product, so its release assets
+   belong to this workspace (main-repo release), not to `occt-dist`.
+6. **Browser mirror and CORS.** GitHub Releases stays the provenance origin; the
+   browser origin (Pages/CDN) and its immutable-cache headers are not settled.
 
 ## 10. References
 
 FerroCAD workspace:
 
 - [`occt-wasm-spike-results.md`](occt-wasm-spike-results.md) — measured results
+- [`archive/occt-wasm-spikes.md`](archive/occt-wasm-spikes.md) — closed spike
+  plan (archived)
+- [`occt-roadmap.md`](occt-roadmap.md) — phased rollout and current state
+- `ferrocad/tools/wasm-prepare.sh` — pinned `wasi-sdk` + `occt-dist` fetch,
+  manifest verification, and the wasm32 toolchain/link flags
 - `ferrocad/crates/ferrocad_addon` — addon ABI memory convention
 - `ferrocad/crates/ferrocad_wasm` — link-time WASI stubs
-- `ferrocad/crates/ferrocad_occt_wasm` — current cdylib smoke test
+- `ferrocad/crates/ferrocad_occt_wasm` — the kernel module and spike exports
 - `ferrocad/crates/ferrocad_occt` — `GeometryBackend` implementation
 - `ferrocad/crates/ferrocad_geom` — `GeometryBackend` trait
-- `ferrocad/crates/ferrocad_shell_wasm` — current `wasmi` addon host
-- `ferrocad/docs/project/research/web-wasm-host.md` — measurements and WASI
-  shim analysis
+- `ferrocad/crates/ferrocad_shell_wasm` — `wasmi` addon host
+- `ferrocad/docs/developer/architecture/occt-bundling.md` §8.1 — the wasm
+  kernel in the main repository
+- `ferrocad/docs/project/research/web-wasm-host.md` — historical measurements
+  and WASI shim analysis
 - `ferrocad/docs/project/research/occt-8-upgrade.md` — OCCT 8 wasm kernel
   baseline
 - `ferrocad/docs/project/record/tasks/wasm-shell.md` — browser host milestones
 
 External:
 
+- [ferrocad/occt-dist](https://github.com/ferrocad/occt-dist) — first-party OCCT
+  builds, manifests, SBOMs, attestations
 - Wasmtime: <https://wasmtime.dev/>
 - Binaryen / `wasm-opt`: <https://github.com/WebAssembly/binaryen>
 - SLSA: <https://slsa.dev/>
