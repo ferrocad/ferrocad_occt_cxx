@@ -400,20 +400,25 @@ image and no third-party prebuilt.
   still exercises `setjmp` to prove toolchain support.
 - **Probe coverage.** `<sstream>`, `std::mutex`, `setjmp`, SIMD, member list,
   `try_table` without legacy `try`, no atomics, and five Wasmtime probes.
-- **Consumer.** `ferrocad_occt_cxx` 0.4.4 is on crates.io and links the prefix
+- **Consumer.** `ferrocad_occt_cxx` 0.4.5 is on crates.io and links the prefix
   with zero imports.
 
+**Closed after `v8.0.2-r2`:** STEP export and import. `ferrocad_occt_cxx` 0.4.5
+returns OCCT failures as `Result` instead of aborting; the message exposed a
+`Quantity_Date` failure because the kernel clock reported the epoch, and the
+`ferrocad_wasm` clock stub now reports a fixed 2020 instant.
+`step_roundtrip_triangles` returns 12 alongside the 40-triangle fillet and the
+error probes.
+
 **Remaining:** the thin OCCT fork with `PATCHES.md` and an `upstream` remote (the
-39-edit queue in `scripts/prepare-occt-wasi.py` is the interim home), and the
-STEP export trap in the linked kernel (spec §8.2 item 6) — fillet, booleans and
-error containment pass, STEP writing terminates inside `STEPControl_Writer::Transfer`.
+39-edit queue in `scripts/prepare-occt-wasi.py` is the interim home).
 
 **Exit:** clean-machine consumption; tampered artifact fails; zero WASI imports;
 Wasmtime 51 loads and runs the kernel.
 
 ### Phase 2 — desktop `fc-occt-wasm-host` default
 
-Unblocked by `v8.0.2-r2` (complete runtimes) and `ferrocad_occt_cxx` 0.4.4.
+Unblocked by `v8.0.2-r2` (complete runtimes) and `ferrocad_occt_cxx` 0.4.5.
 
 - Implement `OcctWasmBackend` over Wasmtime with the `!Send` worker model
   (spec §4): one process-wide `Engine`, a dedicated thread owning the `Store`,

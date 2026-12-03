@@ -304,8 +304,16 @@ configuration (54 members, std-streams/locale/mutex) and the OCCT patch queue
 disables `OCC_CONVERT_SIGNALS` for WASI, so no translation unit calls `setjmp`
 and the build does **not** use `-mllvm -wasm-enable-sjlj` (LLVM 22's SJLJ pass
 miscompiles `BRepCheck_ParallelAnalyzer`). The probe still builds a `setjmp` case
-with the flag to verify toolchain support. `ferrocad_occt_cxx` 0.4.4 links the
+with the flag to verify toolchain support. `ferrocad_occt_cxx` 0.4.5 links the
 prefix with zero imports.
+
+**STEP follows (2026-12-03):** with the r2 prefix, `step_roundtrip_triangles`
+first terminated inside `STEPControl_Writer::Transfer`. `ferrocad_occt_cxx`
+0.4.5 returns every STEP failure as `Result`, which surfaced
+`Quantity_Date::Quantity_Date invalid parameters`: OCCT rejects dates before
+1979 and the `ferrocad_wasm` clock stub reported the epoch. The stub now reports
+a fixed 2020-01-01 timestamp, and `step_roundtrip_triangles` returns 12 with
+zero imports.
 
 ## Automated contract
 

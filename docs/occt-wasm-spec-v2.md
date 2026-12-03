@@ -58,7 +58,7 @@ What exists today:
 - `crates/ferrocad_occt_wasm` is the kernel module: `occt_init`,
   `filleted_box_triangles`, and (behind `--features spike`) the harness exports
   `foreign_edge_error`, `safe_foreign_edge_error`, `null_handle_error`,
-  `step_roundtrip_triangles`, and `spike_run`.
+  `step_roundtrip_triangles`, `step_error_ptr`/`step_error_len`, and `spike_run`.
 - `crates/ferrocad_shell_wasm` hosts addon bundles with `wasmi` and fuel
   metering. That is the addon host, not the OCCT kernel host.
 
@@ -530,25 +530,26 @@ are in [`occt-wasm-spike-results.md`](occt-wasm-spike-results.md).
    `std::mutex`, `setjmp` and SIMD; `check-eh-probe.sh` asserts the member list,
    the `ostream`/`locale`/`mutex` symbols, `try_table` without legacy `try`, no
    `memory.atomic.*`, and that all five probes return 1 under Wasmtime 51.
-4. ✅ **Publisher.** `ferrocad_occt_cxx` 0.4.4 is on crates.io; the workspace
-   resolves it and a clean wasm build of `ferrocad_occt_wasm` links with zero
-   imports.
+4. ✅ **Publisher.** `ferrocad_occt_cxx` is on crates.io (0.4.4 for this
+   release; 0.4.5 adds the STEP `Result` change below), and a clean wasm build
+   of `ferrocad_occt_wasm` links with zero imports.
+
+**Closed in the workspace (2026-12-03):**
+
+5. ✅ **STEP export and import.** `ferrocad_occt_cxx` 0.4.5 makes every STEP
+   entry point return `Result<_, cxx::Exception>`, so an OCCT `Standard_Failure`
+   is reported to Rust instead of escaping into `std::terminate`. That exposed
+   the real failure: `Quantity_Date::Quantity_Date invalid parameters`, because
+   OCCT rejects dates before 1979 and `ferrocad_wasm`'s `clock_time_get` stub
+   reported the epoch. The stub now reports a fixed 2020-01-01T00:00:00Z for the
+   realtime clock; `step_roundtrip_triangles` returns 12 on Wasmtime 51, Node 25
+   and Chrome 157, with `spike_run` still `40 / 1 / 3 / 1 / 40`.
 
 **Remaining:**
 
-5. **Host crate and module asset.** `fc-occt-wasm-host` and the linked
+6. **Host crate and module asset.** `fc-occt-wasm-host` and the linked
    `.wasm`/`.wasm.br` asset do not exist yet; `ferrocad_occt_wasm` is still a
    smoke-test `cdylib` with the spike exports.
-6. **STEP export traps in the linked kernel.** With the r2 prefix, `spike_run`
-   is `40 / 1 / 3 / 1 / 40` and the module has zero imports on Wasmtime 51,
-   Node 25 and Chrome 157, but `step_roundtrip_triangles` terminates inside
-   `STEPControl_Writer::Transfer` (`XSAlgo_ShapeProcessor::PrepareForTransfer`
-   → `Interface_Static::IVal("xstep.cascade.unit")`). The binding returns a
-   plain status, so the escaping C++ exception reaches `std::terminate` before
-   Rust can see it. Next step: make the STEP bindings return `Result` (0.4.5)
-   so the message is visible, then decide between a locale/unit-initialisation
-   patch and an artifact-build fix. Fillet, booleans and the error-containment
-   probes are unaffected.
 
 ## 9. Open decisions
 
