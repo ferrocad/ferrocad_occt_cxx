@@ -91,19 +91,27 @@ estimate; measure it). It must be gated behind `fc-occt-wasm-host` so
 
 `ferrocad_core` (Layer 4) and `ferrocad_part` / `PartEngine` stay 100% pure Rust
 above `ferrocad_geom::GeometryBackend`. `ferrocad_occt` (Layer 3) implements
-`GeometryBackend`. `ferrocad_occt_wasm` is the crate home for the WASM backend
-implementations (`OcctWasmBackend`, `OcctWebBackend`).
+`GeometryBackend`. The WASM backends are host adapters that implement the same
+trait: `ferrocad_occt_wasm_host` on desktop (Wasmtime) and, later,
+`ferrocad_occt_wasm_web` in the browser. The guest `ferrocad_occt_wasm` module is
+their kernel side, not a separate architectural layer.
 
 | Crate | Layer / job | WASM role |
 | --- | --- | --- |
 | `ferrocad_core`, `ferrocad_part`, `PartEngine` | Layer 4 CAD semantics | pure Rust, no C++ |
 | `ferrocad_geom` | `GeometryBackend` trait | pure Rust |
-| `ferrocad_occt` | Layer 3 safe API / Part semantics | pure Rust |
-| `ferrocad_occt_wasm` | WASM backends | `OcctWasmBackend` / `OcctWebBackend` |
+| `ferrocad_occt` | Layer 3 safe API / geometry semantics | pure Rust |
+| `ferrocad_occt_wasm_host` | Layer 2B host adapter (desktop) | `OcctWasmBackend` over Wasmtime; implements the Layer 3 trait |
+| `ferrocad_occt_wasm` | Layer 2B guest kernel | `wasm32` cdylib; `alloc`/`dealloc`/`invoke` |
+| `ferrocad_occt_wasm_abi` | Layer 2B wire protocol | shared by guest and hosts |
 | `ferrocad_occt_cxx` | Layer 2A native cxx bridge | native only |
 | `ferrocad_addon` | addon ABI memory convention | reused, direction reversed |
 | `ferrocad_wasm` | link-time WASI stubs | retained by `install()` |
 | `ferrocad_occt_dist` | manifests, download, verification | shared tooling |
+
+Layer 2B is the WASM **implementation** of the Layer 3 trait, not a layer below
+it: the host is what `ferrocad_core`/`ferrocad_part` receive as
+`dyn GeometryBackend`, and the guest module is the kernel it forwards to.
 
 ### 1.2 Single freestanding WASM target
 

@@ -92,11 +92,18 @@ flowchart TB
 | **4 — CAD semantics** | Feature tree, `Part` objects, fillets, document model | application | FerroCAD document core |
 | **3 — Safe Rust API** | Ownership, typed `OcctError`, dedicated worker/thread contract | `fc-occt-*` selection | `ferrocad_occt` |
 | **2A — Native cxx bridge** | PCH/unity `cxx`, full native speed, ~4 s target | `fc-occt-native-*` | `ferrocad_occt_cxx` |
-| **2B — Zero-C++ WASM host** | `ferrocad_addon` ABI (`!Send`, worker-confined); desktop Wasmtime worker with built-in cache; web Browser Worker with streaming | `fc-occt-wasm-*` | `ferrocad_occt_wasm` |
+| **2B — Zero-C++ WASM host** | `ferrocad_addon` ABI (`!Send`, worker-confined); desktop Wasmtime worker with built-in cache; web Browser Worker with streaming | `fc-occt-wasm-*` | `ferrocad_occt_wasm_host` + `ferrocad_occt_wasm` (guest) |
 | **1 — OCCT kernel** | Native providers and one freestanding WASM kernel (`-msimd128`, `ferrocad_wasm` stubs, `wasm-opt -Oz`, Brotli) | `fc-occt-bundle-*` | `ferrocad/occt-dist` + OS packages |
 
 Layers 4 and 3 are pure Rust. Layers 2A/2B are the native C++17 or zero-C++ WASM
 choice. Layer 1 is shared and is where provenance is enforced.
+
+Layer 2B is an **implementation** of the Layer 3 `GeometryBackend` trait, not a
+peer below it. `ferrocad_occt_wasm_host` implements the trait and forwards to
+the guest `ferrocad_occt_wasm` module; together they play the role Layer 2A
+plays natively. The diagram places 2B under Layer 3 because that is the runtime
+call direction; in the crate graph the host depends on `ferrocad_geom` and
+implements its trait.
 
 ## 3. Current state
 
