@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.4.5 (2026-12-03)
+
+**Breaking:** the STEP bridge is now fallible. OCCT signals a failed STEP
+operation with `Standard_Failure`, which used to escape into Rust and abort the
+process (on wasm, `std::terminate`). Every STEP entry point catches it and
+returns a `Result<_, cxx::Exception>` carrying the kernel's message:
+
+- `step_control::read_step`
+- `step_control::TransferRoots`
+- `step_control::one_shape_step`
+- `step_control::transfer_shape`
+- `step_control::write_step`
+- `step_control::write_step_stream`
+- `step_control::read_step_stream`
+
+Callers now receive `Err` with `what()` set to the OCCT message (for example
+`Quantity_Date::Quantity_Date invalid parameters` from a host clock that reports
+the epoch) instead of the host terminating. The `IFSelect_ReturnStatus` values are unchanged, so a
+successful call still reports its status as before.
+
 ## v0.4.4 (2026-12-03)
 
 **Breaking for wasm builds:** the wasm kernel must now be a FerroCAD

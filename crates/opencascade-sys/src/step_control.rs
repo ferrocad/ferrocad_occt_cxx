@@ -15,12 +15,12 @@ mod inner {
         pub fn read_step(
             reader: Pin<&mut STEPControl_Reader>,
             filename: String,
-        ) -> IFSelect_ReturnStatus;
+        ) -> Result<IFSelect_ReturnStatus>;
         pub fn TransferRoots(
             self: Pin<&mut STEPControl_Reader>,
             progress: &Message_ProgressRange,
-        ) -> i32;
-        pub fn one_shape_step(reader: &STEPControl_Reader) -> UniquePtr<TopoDS_Shape>;
+        ) -> Result<i32>;
+        pub fn one_shape_step(reader: &STEPControl_Reader) -> Result<UniquePtr<TopoDS_Shape>>;
 
         type STEPControl_Writer;
         #[cxx_name = "construct_unique"]
@@ -29,19 +29,19 @@ mod inner {
         pub fn transfer_shape(
             writer: Pin<&mut STEPControl_Writer>,
             shape: &TopoDS_Shape,
-        ) -> IFSelect_ReturnStatus;
+        ) -> Result<IFSelect_ReturnStatus>;
         pub fn write_step(
             writer: Pin<&mut STEPControl_Writer>,
             filename: String,
-        ) -> IFSelect_ReturnStatus;
+        ) -> Result<IFSelect_ReturnStatus>;
         pub fn write_step_stream(
             writer: Pin<&mut STEPControl_Writer>,
             out: &mut Vec<u8>,
-        ) -> IFSelect_ReturnStatus;
+        ) -> Result<IFSelect_ReturnStatus>;
         pub fn read_step_stream(
             reader: Pin<&mut STEPControl_Reader>,
             name: String,
             data: &[u8],
-        ) -> IFSelect_ReturnStatus;
+        ) -> Result<IFSelect_ReturnStatus>;
     }
 }
