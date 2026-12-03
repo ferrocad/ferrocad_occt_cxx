@@ -391,11 +391,15 @@ Outstanding before the wasm prefix is usable by a real consumer:
 
 - **Complete the C++ runtime.** The published `libc++.a` has 33 members and no
   `ios`/`iostream`/`ostream`/`istream`/`locale`/`mutex`; a consumer that pulls in
-  `Standard_Dump` cannot link. Rebuild with the std-streams, threads and locale
-  groups enabled and re-release.
+  `Standard_Dump` cannot link. Mirror wasi-sdk's own `wasm32-wasip1` libc++
+  configuration and swap only the EH flags — **not** a `wasm32-wasip1-threads` or
+  `-matomics` build, which would make the browser module require
+  `SharedArrayBuffer` (COOP/COEP). Diff the archive against wasi-sdk's
+  `eh/libc++.a` before re-releasing.
 - **Lower `setjmp`.** OCCT defines `OCC_CONVERT_SIGNALS` on Unix, so
   `OCC_CATCH_SIGNALS` expands to `setjmp(...)`; build OCCT with
-  `-mllvm -wasm-enable-sjlj` (or stop defining the macro for WASI).
+  `-mllvm -wasm-enable-sjlj` (or stop defining the macro for WASI), then verify
+  the lowering produced `exnref` (`try_table`), not a legacy `try`.
 - **Harden the probe.** `kernel/eh_probe.cpp` must use `<sstream>`, `std::mutex`
   and `setjmp`, and `check-eh-probe.sh` should assert the expected `libc++`
   members, so both defects fail at the artifact rather than in a consumer.

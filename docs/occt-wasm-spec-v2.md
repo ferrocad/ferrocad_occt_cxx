@@ -43,7 +43,9 @@ What exists today:
   `exnref`, `-msimd128`, and rebuilt `libc++`/`libc++abi`. Each release also
   carries native Linux/Windows/macOS prefixes, a `manifest.json` per target, a
   CycloneDX SBOM per artifact, and SLSA build provenance. There is no
-  third-party prebuilt and no container image in the chain.
+  third-party prebuilt and no container image in the chain. **The wasm prefix
+  in those tags is not yet linkable by a real C++ consumer** (see §8.2); the
+  native prefixes are unaffected.
 - **Consumers fetch a pinned release, not a moving target.**
   `ferrocad/tools/wasm-prepare.sh` downloads the release asset, verifies its
   SHA-256 against the release manifest (`wasm_eh = exnref`), keeps the manifest
@@ -130,9 +132,16 @@ adds `invoke`; it does not use `ferrocad.call`.
 
 ### 1.5 First-party provenance
 
-No third-party prebuilt binaries. Official `.wasm` artifacts are built from
-pinned `ferrocad/occt` source hashes in FerroCAD CI and signed with GitHub
-Artifact Attestations. Runtime loaders fail closed on a policy mismatch.
+No third-party prebuilt binaries. `occt-dist` builds from the **pinned upstream
+`Open-Cascade-SAS/OCCT` tag** (`V8_0_2` → commit `83f9abe9…`, tarball SHA-256 in
+`occt.lock`) plus a tagged WASI patch queue (`scripts/prepare-occt-wasi.py`);
+there is no `ferrocad/occt` fork yet, and the patch queue becomes its
+`PATCHES.md` when one exists. Releases are signed with GitHub Artifact
+Attestations, and consumers fail closed on the pinned SHA-256 + manifest.
+
+The freestanding `.wasm` is not an `occt-dist` asset: it is linked downstream by
+`ferrocad_occt_wasm` against the published prefix, so its provenance is the
+prefix manifest plus the workspace build.
 
 ## 2. Artifact build and provenance
 
@@ -297,8 +306,8 @@ arena indexed by `ShapeId(u32)`. Dropping a Rust `ShapeHandle` enqueues
 
 ### 3.5 Exception containment
 
-Every C++ entry point catches `Standard_Failure` (via WASM EH or the Spike #1
-fallback shim) and serializes a structured error into the return buffer:
+Every C++ entry point catches `Standard_Failure` (via native `exnref` WASM EH)
+and serializes a structured error into the return buffer:
 
 ```text
 OcctError { operation, kind, message, occt_class }
@@ -342,13 +351,15 @@ let mut config = wasmtime::Config::new();
 config
     .cache_config_load_default()?   // built-in safe AOT disk cache
     .wasm_simd(true)                // matches -msimd128
-    .epoch_interruption(true)       // clean cancellation and plugin timeouts
-    .component_model(true);         // WIT plugins alongside core OCCT modules
+    .epoch_interruption(true);      // clean cancellation and plugin timeouts
 ```
 
 No manual `Module::deserialize`: rely on `cache_config_load_default()` so
-Wasmtime owns cache invalidation without `unsafe`. OCCT uses a Core `Linker` with
-only the `ferrocad_wasm` imports. Plugins use isolated linkers with explicit
+Wasmtime owns cache invalidation without `unsafe`. The Component Model is **not**
+enabled yet: addons stay on `wasmi` (§0.1), and `component-model` adds compile
+time and binary size. Turn it on when the first WIT plugin is scheduled, in a
+separate `Engine`/`Linker` from the core OCCT module. OCCT uses a Core `Linker`
+with only the `ferrocad_wasm` imports; plugins use isolated linkers with explicit
 capability grants.
 
 ### 4.2 Dedicated worker thread ownership
@@ -496,14 +507,26 @@ are in [`occt-wasm-spike-results.md`](occt-wasm-spike-results.md).
 1. **`occt-dist` runtime completeness.** `v8.0.1-r1` and `v8.0.2-r1` ship a
    reduced `libc++.a` (33 members, 500 KB, no `ios`/`iostream`/`ostream`/
    `mutex`; wasi-sdk's own is 54 members / 8.7 MB), so no real C++ consumer can
-   link — `Standard_Dump` needs `std::stringstream`. Fix: build the runtimes
-   with the std-streams, threads and locale groups enabled.
+   link — `Standard_Dump` needs `std::stringstream`. Fix: mirror wasi-sdk 33's
+   **own** `wasm32-wasip1` libc++ configuration (localization, filesystem and std
+   streams on) and swap only the EH flags. **Do not** compile it for
+   `wasm32-wasip1-threads` or with `-matomics`: that emits `memory.atomic.*`,
+   which makes the browser module require `SharedArrayBuffer` (COOP/COEP) and
+   fail in ordinary web contexts. Diff the archive member list and the key
+   symbols against wasi-sdk's `eh/libc++.a` before publishing.
 2. **`setjmp` lowering.** The shipped OCCT objects reference `setjmp` (§2.5
    item 6) but were built without `-mllvm -wasm-enable-sjlj`, so nothing defines
-   it. Fix at artifact build time.
+   it. Build with that flag — it lowers `setjmp`/`longjmp` onto Wasm EH — and
+   then verify on the rebuilt prefix that the lowered code is `exnref`
+   (`try_table`), not the legacy encoding: `check-eh-probe.sh` already rejects a
+   legacy `try`, and Wasmtime 51 must still load the module.
 3. **Probe coverage.** `kernel/eh_probe.cpp` must exercise `<sstream>`,
-   `std::mutex` and `setjmp`, and `check-eh-probe.sh` should assert the expected
-   `libc++` members, so (1) and (2) cannot ship again.
+   `std::mutex` and `setjmp`, **after** the flag above is on, and
+   `check-eh-probe.sh` should assert the expected `libc++` members. Expect the
+   emulation archives to surface one or two new
+   `wasi_snapshot_preview1` imports on the first real link;
+   `tools/wasm_imports.py --check` flags them immediately, and they get stubbed
+   in `ferrocad_wasm`.
 4. **Publisher.** `ferrocad_occt_cxx` 0.4.4 (the `occt-dist`-only link layout,
    `-bundle` runtime archives, sysroot emulation archives) is committed but
    unpublished until the wasm link passes locally.
@@ -515,7 +538,8 @@ are in [`occt-wasm-spike-results.md`](occt-wasm-spike-results.md).
 
 1. **Pinned Wasmtime release and feature set** for `fc-occt-wasm-host`:
    `cranelift` + `runtime` + `cache` + `std`, `wasm_simd(true)`,
-   `epoch_interruption(true)`, `cache_config_load_default()`. Measure the
+   `epoch_interruption(true)`, `cache_config_load_default()`. No
+   `component-model` until WIT plugins are scheduled (§4.1). Measure the
    compile-time and binary footprint before making it the default.
 2. **Addon host consolidation.** `ferrocad_shell_wasm` stays on `wasmi` unless a
    later decision moves addons to Wasmtime as well; the two hosts have different
