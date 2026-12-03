@@ -9,15 +9,17 @@ specification ([`occt-wasm-spec-v2.md`](occt-wasm-spec-v2.md)).*
 | Spike | Result | Notes |
 | --- | --- | --- |
 | **#2 — `ferrocad_wasm` stub & SIMD audit** | **Pass** | Zero imports, null-handle containment, no SIMD in the current kernel |
-| **#1 — WASM exception-handling matrix** | **Bridge pass; native rebuild pending** | Legacy EH fails Wasmtime; `wasm-opt --translate-to-exnref` produces a module that passes Wasmtime 51, Chrome 157, and Node 25. Node 22's older V8 rejects it. |
+| **#1 — WASM exception-handling matrix** | **Pass (native `exnref`)** | Legacy EH fails Wasmtime. The interim `--translate-to-exnref` bridge passed; `occt-dist` `v8.0.2-r2` then shipped native `exnref` + SIMD, which runs directly on Wasmtime 51, Chrome 157, and Node 25. Node 22's older V8 rejects `exnref`. |
 
-This is the decisive finding: the current **legacy-EH** kernel is web-only, but a
-post-link `--translate-to-exnref` pass makes it loadable on Wasmtime without a
-full OCCT rebuild. A native `exnref` + SIMD rebuild is still a Phase 1 task.
+This was the decisive finding: the legacy-EH kernel was web-only, but a
+post-link `--translate-to-exnref` pass made it loadable on Wasmtime without a
+full OCCT rebuild. That bridge retired once `occt-dist` shipped a native
+`exnref` + SIMD rebuild (`v8.0.2-r2`).
 
-**Follow-up (2026-12-03):** `occt-dist` now ships that native rebuild
-(`v8.0.1-r1`, `v8.0.2-r1`), so the bridge is retired — but the published prefix
-still cannot satisfy a consumer link. See the Phase 2 addendum at the end.
+**Follow-up (2026-12-03):** `occt-dist` `v8.0.1-r1`/`v8.0.2-r1` shipped a native
+rebuild, but their reduced `libc++` could not satisfy a consumer link (Phase 2
+addendum). `v8.0.2-r2` fixes the runtimes and `setjmp`, so the bridge is retired
+and the native `exnref` module links and runs directly.
 
 ## Environment
 
@@ -255,13 +257,15 @@ measuring STEP-heavy models and browser TTI before committing to `io-step.wasm`.
   the import/export gate: `tools/wasm_imports.py --check` runs in the `wasm` CI
   job and fails on any undocumented import or missing spike export.
 - [x] Build libc++abi (and the OCCT toolkits) with modern EH in
-  `ferrocad/occt-dist`. Done (`v8.0.1-r1`, `v8.0.2-r1`), but the shipped
-  `libc++.a` is incomplete — see the addendum.
-- [ ] Re-run `spike_run()` on Wasmtime 51 and Chrome with the rebuilt kernel
-  (blocked on the addendum).
-- [ ] Measure whether OCCT with `-msimd128` produces `v128` code and whether it
-  changes tessellation/fillet timings.
-- [ ] Keep the legacy kernel only as a web fallback if the native rebuild slips.
+  `ferrocad/occt-dist`. Done (`v8.0.1-r1`, `v8.0.2-r1`); `v8.0.2-r2` completes
+  the runtimes — see the addendum.
+- [x] Re-run `spike_run()` on Wasmtime 51 and Chrome with the rebuilt kernel.
+  Done against `v8.0.2-r2`: `40 / 1 / 3 / 1 / 40` on Wasmtime 51, Node 25, and
+  Chrome 157.
+- [x] Measure whether OCCT with `-msimd128` produces `v128` code. Done: the
+  linked module contains 51,809 `v128` instructions. Tessellation/fillet timings
+  are still to be recorded separately.
+- [x] The legacy kernel is web-only; it is not a fallback on the desktop path.
 
 ## Addendum — Phase 2 link audit (2026-12-03)
 
@@ -291,10 +295,17 @@ fetched from upstream (SHA-256 pinned per platform), the prefix comes from the
 pinned `occt-dist` release (hash + manifest verified), and
 `tools/wasm-prepare.sh` exports the link flags.
 
-Consequences: `ferrocad_occt_cxx` 0.4.4 stays unpublished until the link passes
-locally, and `occt-dist` needs a runtime rebuild plus `-mllvm -wasm-enable-sjlj`
-(and a probe that exercises `<sstream>`, `std::mutex` and `setjmp`) before
-tagging its next release.
+Consequences at the time: `ferrocad_occt_cxx` 0.4.4 stays unpublished until the
+link passes locally, and `occt-dist` needed a runtime rebuild plus a probe that
+exercises `<sstream>`, `std::mutex` and `setjmp`.
+
+**Resolved in `v8.0.2-r2`:** the runtimes mirror wasi-sdk 33's `wasm32-wasip1`
+configuration (54 members, std-streams/locale/mutex) and the OCCT patch queue
+disables `OCC_CONVERT_SIGNALS` for WASI, so no translation unit calls `setjmp`
+and the build does **not** use `-mllvm -wasm-enable-sjlj` (LLVM 22's SJLJ pass
+miscompiles `BRepCheck_ParallelAnalyzer`). The probe still builds a `setjmp` case
+with the flag to verify toolchain support. `ferrocad_occt_cxx` 0.4.4 links the
+prefix with zero imports.
 
 ## Automated contract
 
