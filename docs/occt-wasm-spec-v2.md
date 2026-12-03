@@ -90,28 +90,29 @@ estimate; measure it). It must be gated behind `fc-occt-wasm-host` so
 ### 1.1 Layering invariance
 
 `ferrocad_core` (Layer 4) and `ferrocad_part` / `PartEngine` stay 100% pure Rust
-above `ferrocad_geom::GeometryBackend`. `ferrocad_occt` (Layer 3) implements
-`GeometryBackend`. The WASM backends are host adapters that implement the same
-trait: `ferrocad_occt_wasm_host` on desktop (Wasmtime) and, later,
-`ferrocad_occt_wasm_web` in the browser. The guest `ferrocad_occt_wasm` module is
-their kernel side, not a separate architectural layer.
+above `ferrocad_geom::GeometryBackend`. Layer 3 has two **peer** implementations
+of that trait: 3A is the native in-process backend (`ferrocad_occt`), and 3B is
+the pure-Rust WASM proxy (`ferrocad_occt_wasm_host`) that loads the guest
+`.wasm`. Layer 4 never knows which one it received.
 
 | Crate | Layer / job | WASM role |
 | --- | --- | --- |
 | `ferrocad_core`, `ferrocad_part`, `PartEngine` | Layer 4 CAD semantics | pure Rust, no C++ |
-| `ferrocad_geom` | `GeometryBackend` trait | pure Rust |
-| `ferrocad_occt` | Layer 3 safe API / geometry semantics | pure Rust |
-| `ferrocad_occt_wasm_host` | Layer 2B host adapter (desktop) | `OcctWasmBackend` over Wasmtime; implements the Layer 3 trait |
-| `ferrocad_occt_wasm` | Layer 2B guest kernel | `wasm32` cdylib; `alloc`/`dealloc`/`invoke` |
-| `ferrocad_occt_wasm_abi` | Layer 2B wire protocol | shared by guest and hosts |
-| `ferrocad_occt_cxx` | Layer 2A native cxx bridge | native only |
+| `ferrocad_geom` | `GeometryBackend` trait (the seam) | pure Rust |
+| `ferrocad_occt` | Layer 3A native backend + geometry semantics | pure Rust; compiled into the guest for 3B |
+| `ferrocad_occt_wasm_host` | Layer 3B WASM proxy (desktop) | `OcctWasmBackend` over Wasmtime; no C++ |
+| `ferrocad_occt_wasm` | Sandboxed guest (bundles 3A/2/1) | `wasm32` cdylib; `alloc`/`dealloc`/`invoke` |
+| `ferrocad_occt_wasm_abi` | WASM boundary wire format | shared by guest and hosts |
+| `ferrocad_occt_cxx` | Layer 2 native cxx bridge | native only; compiled into the guest for 3B |
 | `ferrocad_addon` | addon ABI memory convention | reused, direction reversed |
 | `ferrocad_wasm` | link-time WASI stubs | retained by `install()` |
 | `ferrocad_occt_dist` | manifests, download, verification | shared tooling |
 
-Layer 2B is the WASM **implementation** of the Layer 3 trait, not a layer below
-it: the host is what `ferrocad_core`/`ferrocad_part` receive as
-`dyn GeometryBackend`, and the guest module is the kernel it forwards to.
+The guest `.wasm` bundles its own 3A (`ferrocad_occt`), Layer 2
+(`ferrocad_occt_cxx`) and Layer 1 (OCCT wasm). The 3B proxy itself links neither
+C++ nor OCCT; it only writes `alloc`/`dealloc`/`invoke` requests into the
+sandbox. That is why the default build is zero-C++ even though the artifact it
+loads is not.
 
 ### 1.2 Single freestanding WASM target
 
