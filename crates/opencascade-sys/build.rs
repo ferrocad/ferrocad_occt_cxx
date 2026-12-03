@@ -295,19 +295,32 @@ fn main() {
     }
 }
 
-/// The C++ runtime archives an `occt-dist` wasm prefix ships: modern-EH
-/// `libc++`, `libc++abi` and `libunwind`, built from the same LLVM revision as
-/// the wasi-sdk that compiles the bridge. `c` is the wasi-libc archive, which
-/// resolves from the sysroot on the same search path. Order is the dependency
-/// order the linker needs.
-const OCCT_DIST_RUNTIME_LIBS: &[&str] = &["c++", "c++abi", "unwind", "c"];
+/// Runtime archives the **prefix** ships: modern-EH `libc++`, `libc++abi` and
+/// `libunwind`, built from the same LLVM revision as the wasi-sdk that compiles
+/// the bridge. Order is the dependency order the linker needs.
+const PREFIX_RUNTIME_LIBS: &[&str] = &["c++", "c++abi", "unwind"];
+
+/// Archives the **sysroot** provides: wasi-libc itself, plus the emulation
+/// libraries that pair with the `-D_WASI_EMULATED_*` defines the kernel was
+/// built with (`times`, `sigaction`, `mmap`, `getpid` live there, not in
+/// `libc.a`).
+const SYSROOT_RUNTIME_LIBS: &[&str] = &[
+    "c",
+    "setjmp",
+    "wasi-emulated-process-clocks",
+    "wasi-emulated-signal",
+    "wasi-emulated-mman",
+    "wasi-emulated-getpid",
+];
 
 fn wasm_runtime_libs(library_dir: &std::path::Path) -> Vec<String> {
-    OCCT_DIST_RUNTIME_LIBS
+    let mut libs: Vec<String> = PREFIX_RUNTIME_LIBS
         .iter()
-        .filter(|lib| **lib == "c" || library_dir.join(format!("lib{lib}.a")).is_file())
+        .filter(|lib| library_dir.join(format!("lib{lib}.a")).is_file())
         .map(|lib| (*lib).to_owned())
-        .collect()
+        .collect();
+    libs.extend(SYSROOT_RUNTIME_LIBS.iter().map(|lib| (*lib).to_owned()));
+    libs
 }
 
 struct OcctConfig {
