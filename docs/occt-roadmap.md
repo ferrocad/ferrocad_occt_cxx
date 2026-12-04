@@ -513,9 +513,14 @@ Unblocked by `v8.0.2-r2` (complete runtimes) and `ferrocad_occt_cxx` 0.4.5.
   rehydration must be fast and must not lose the document.
 - **Trap recovery.** Guest faults are traps, not process crashes; Wasmtime's
   guard pages and signal handler keep the process alive, and a host-call panic
-  is caught. The instance is still untrusted: it must be respawned and its
-  shape ids invalidated. The automatic respawn/invalidation wiring is future
-  work; until then callers recreate the backend.
+  is caught and returned as `HostError::Panic`. Fatality is explicit: `Trap`,
+  `Panic` and `Closed` retire the worker and advance a generation counter, and
+  the next call transparently spawns a fresh instance. Handles leased from the
+  dead instance return `HostError::StaleShape` instead of being forwarded to the
+  new arena, so a recycled id can never alias. On desktop this makes SIGSEGV in
+  OCCT impossible: the fault surfaces as a recoverable wasmtime error. Remaining
+  work is *rehydration* — deciding whether a stale shape is rebuilt from the
+  feature tree or a BRep cache — not invalidation.
 - **Payload budget.** The optimized module is ~15.6 MB with STEP, **3.6 MB
   Brotli**; browser startup time is still to be measured.
 - **Fork maintenance.** Keep the patch queue thin; every patch needs an upstream

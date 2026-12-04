@@ -425,8 +425,13 @@ UI / app threads
   overflow, `unreachable`, `proc_exit` or epoch interruption becomes a wasm trap;
   Wasmtime's guard pages and signal handler convert the native fault without
   terminating the process. A panic in a host call is caught and returned as
-  `HostError::Panic`. Both leave the guest instance untrusted: the worker is
-  retired (or respawned) and the shape arena is rehydrated from the document.
+  `HostError::Panic`. Both are *fatal* to the instance: the worker breaks out of
+  its loop, `OcctWasmBackend` retires it and advances a worker generation, and
+  the next call transparently spawns a fresh instance. Shapes leased from the
+  dead instance are rejected with `HostError::StaleShape` (their ids belong to
+  an arena that no longer exists, and a fresh instance may reuse those ids), so
+  callers must rehydrate them from the document. `Memory`/`Kernel`/`Protocol`
+  errors are *not* fatal and leave the instance in service.
   Host-level faults outside the wasm regions are outside this guarantee.
 - Default 32-bit linear memory caps at 4 GB; configure `StoreLimits` per
   document.
@@ -532,9 +537,11 @@ both `fc-occt-wasm-host` (Wasmtime) and `fc-occt-wasm-web` (headless Chrome):
   null-handle dereference return structured `Err(OcctError)` without trapping.
 - **Fault containment:** a guest out-of-bounds/stack-overflow/`unreachable`/
   `proc_exit` trap, an epoch interruption, or a host-call panic becomes a
-  `HostError`; the process survives and the instance is discarded. Invalidating
-  and rehydrating shapes after a discarded instance is the remaining wiring.
-  A native kernel has no such boundary; this is a WASM-host property.
+  `HostError`; the process survives, the worker retires, and the next call
+  starts a fresh instance. Shape handles from the discarded instance return
+  `HostError::StaleShape` and must be rehydrated from the document; rehydration
+  is caller-owned, not transparent. A native kernel has no such boundary; this
+  is a WASM-host property.
 - **Cancellation:** Wasmtime `engine.increment_epoch()` aborts a hung operation;
   web `kernelWorker.terminate()` aborts, respawns, and preserves Document Core
   state.
@@ -596,9 +603,11 @@ are in [`occt-wasm-spike-results.md`](occt-wasm-spike-results.md).
 
 **Remaining:**
 
-6. **Host crate and module asset.** `fc-occt-wasm-host` and the linked
-   `.wasm`/`.wasm.br` asset do not exist yet; `ferrocad_occt_wasm` is still a
-   smoke-test `cdylib` with the spike exports.
+6. **Rehydration source.** `fc-occt-wasm-host` now exists and advertises the
+   verified `.wasm`/`.wasm.br` artifact (`tools/package-kernel.sh`); the shape
+   *invalidation* that follows a retired instance is implemented
+   (`HostError::StaleShape`). What remains open is where rehydrated geometry
+   comes from after a trap — the feature tree or a BRep cache (see §9).
 
 ## 9. Open decisions
 
@@ -615,7 +624,8 @@ are in [`occt-wasm-spike-results.md`](occt-wasm-spike-results.md).
    (`io-step`/`hlr` via `BinTools`) are needed at all.
 4. **Cancellation and rehydration.** Epoch interruption on desktop;
    `kernelWorker.terminate()` + respawn on web, rehydrating from the feature tree
-   or a BRep cache. The rehydration source is still open.
+   or a BRep cache. Invalidation is implemented (`StaleShape`); only the
+   *rehydration source* is still open.
 5. **Where the linked `.wasm`/`.wasm.br` are published.** `occt-dist` ships the
    linkable prefix; the module is a downstream product, so its release assets
    belong to this workspace (main-repo release), not to `occt-dist`.
