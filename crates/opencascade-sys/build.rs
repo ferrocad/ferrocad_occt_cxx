@@ -41,8 +41,10 @@ const OCCT_LIBS: &[&str] = &[
 
 /// The OCCT toolkits linked into the prebuilt wasm kernel: FerroCAD's
 /// `occt-dist` prefix (`wasm32-unknown-unknown`, modern `exnref` EH). The kernel
-/// is headless: no visualization, OCAF, IGES or STL toolkits. `TKFeat` is part
-/// of it, so `GeometryBackend::split_shape` links without a side build.
+/// is headless: no visualization or OCAF toolkits. `TKFeat` is part of it, so
+/// `GeometryBackend::split_shape` links without a side build; `TKHLR` is shipped
+/// too, so `Shape.reflectLines` (hidden-line removal) links; and `TKDEIGES` lets
+/// `GeometryBackend::iges_bytes` export over the guest.
 const OCCT_WASM_LIBS: &[&str] = &[
     "TKernel",
     "TKMath",
@@ -57,6 +59,9 @@ const OCCT_WASM_LIBS: &[&str] = &[
     "TKGeomAlgo",
     "TKG3d",
     "TKG2d",
+    // HLR (`Shape.reflectLines`) depends on the toolkits above, so it sits after
+    // them on the static link line.
+    "TKHLR",
     "TKXSBase",
     "TKDE",
     "TKDECascade",
@@ -64,6 +69,7 @@ const OCCT_WASM_LIBS: &[&str] = &[
     "TKFillet",
     "TKFeat",
     "TKDESTEP",
+    "TKDEIGES",
 ];
 
 /// The versioned ELF name of `lib` in `dir`, e.g. `libTKernel.so.8.0`.
@@ -248,11 +254,10 @@ fn main() {
         "src/topo_ds.rs",
     ];
 
-    // HLR needs `TKHLR`, which the prebuilt wasm kernel does not carry, so the
-    // bridge is desktop-only (the module is cfg-gated to match).
-    if !is_wasm {
-        rust_bridges.push("src/hlr_appli.rs");
-    }
+    // HLR needs `TKHLR`. The prebuilt wasm kernel ships it (the occt-dist
+    // prefix carries `libTKHLR.a` and `OCCT_WASM_LIBS` links it), so the bridge
+    // is built for every target.
+    rust_bridges.push("src/hlr_appli.rs");
 
     // The bridge headers and the OCCT-8 compatibility shim are build inputs too.
     // Without this, a header-only edit is invisible to cargo and links against

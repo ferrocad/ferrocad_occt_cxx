@@ -1,7 +1,8 @@
 pub use inner::*;
 
-// Desktop-only: the wasm kernel ships no `TKHLR`. `lib.rs` gates the module and
-// `build.rs` only adds this bridge to the desktop build.
+// HLR lives in `TKHLR`, which the occt-dist wasm kernel ships and
+// `OCCT_WASM_LIBS` links, so this bridge is built for every target (native and
+// wasm32).
 #[cxx::bridge]
 mod inner {
     #[repr(u32)]

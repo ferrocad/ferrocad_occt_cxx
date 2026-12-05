@@ -38,7 +38,6 @@ pub mod geom_api;
 pub mod geom_convert;
 pub mod geom_proj_lib;
 pub mod gp;
-#[cfg(not(target_arch = "wasm32"))]
 pub mod hlr_appli;
 pub mod if_select;
 pub mod iges_control;

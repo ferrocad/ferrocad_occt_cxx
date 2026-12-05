@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.4.6 (2026-12-05)
+
+**wasm: HLR is now available.** `TKHLR` ships in the `occt-dist` wasm prefix, so
+it joins the wasm link set (`OCCT_WASM_LIBS`), and the `hlr_appli` bridge
+(`HLRAppli_ReflectLines`, i.e. `Shape.reflectLines` / hidden-line removal) is
+built for `wasm32` as well as native. The module is no longer `cfg`-gated off for
+wasm.
+
+This unblocks `GeometryBackend::reflect_lines` over FerroCAD's sandboxed wasm OCCT
+kernel; previously it was desktop-only.
+
+**wasm: IGES export is now available.** `TKDEIGES` also ships in the wasm prefix
+and is now linked, so `IGESControl_Writer` (`GeometryBackend::iges_bytes`, i.e.
+`Shape.exportIges`) works over the guest. IGES **import** remains file-only:
+OCCT's `IGESSelect_WorkLibrary` implements `ReadFile` but not `ReadStream` (unlike
+STEP's), so `from_iges_bytes` keeps its temp-file staging on native and cannot run
+where there is no filesystem.
+
 ## v0.4.5 (2026-12-03)
 
 **Breaking:** the STEP bridge is now fallible. OCCT signals a failed STEP
