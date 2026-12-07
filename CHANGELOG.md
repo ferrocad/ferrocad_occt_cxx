@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.4.7 (unreleased)
+
+**The two-radius `BRepFilletAPI_MakeFillet::Add` is fallible.**
+`BRepFilletAPI_MakeFillet_add_edge_two_radius_checked` catches
+`Standard_Failure` the way the single-radius `_checked` twin does, so a
+variable fillet whose radius law OCCT refuses returns `Err` instead of
+aborting through the `noexcept` cxx shim:
+
+- `BRepFilletAPI_MakeFillet_add_edge_two_radius_checked`
+
+`ferrocad_occt::surface_ops::fillet_variable` now uses it for the unequal-radius
+branch (and the already-checked single-radius twin for the equal branch).
+
 ## v0.4.6 (2026-12-05)
 
 **wasm: HLR is now available.** `TKHLR` ships in the `occt-dist` wasm prefix, so

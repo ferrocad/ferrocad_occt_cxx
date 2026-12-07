@@ -119,6 +119,12 @@ mod inner {
             radius: f64,
             edge: &TopoDS_Edge,
         ) -> Result<()>;
+        pub fn BRepFilletAPI_MakeFillet_add_edge_two_radius_checked(
+            op: Pin<&mut BRepFilletAPI_MakeFillet>,
+            radius1: f64,
+            radius2: f64,
+            edge: &TopoDS_Edge,
+        ) -> Result<()>;
         pub fn BRepFilletAPI_MakeChamfer_add_edge_checked(
             op: Pin<&mut BRepFilletAPI_MakeChamfer>,
             distance: f64,
