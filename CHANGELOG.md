@@ -1,6 +1,23 @@
 # Changelog
 
-## v0.4.7 (unreleased)
+## v0.4.8 (unreleased)
+
+**The remaining build/perform entry points are fallible.** The same
+`Standard_Failure`/`noexcept` hazard as the fillet `Build` is closed for the
+calls `ferrocad_occt` reaches, with one checked twin each:
+
+- `BRepAlgoAPI_Cut_build`, `BRepAlgoAPI_Fuse_build`,
+  `BRepAlgoAPI_Common_build`, `BRepAlgoAPI_Section_build`
+- `BRepOffsetAPI_MakeOffset_perform`, `..._MakeOffset_build`,
+  `..._MakePipeShell_build`, `..._ThruSections_build`,
+  `..._MakeThickSolid_make_thick_solid_by_join`
+- `GeomAPI_Interpolate_perform`
+- `HLRAppli_ReflectLines_perform`
+
+The shared `occt_guarded` helper in `bindings_common.hxx` does the translation,
+so new wrappers need no per-module catch block.
+
+## v0.4.7 (2026-12-07)
 
 **The two-radius `BRepFilletAPI_MakeFillet::Add` is fallible.**
 `BRepFilletAPI_MakeFillet_add_edge_two_radius_checked` catches

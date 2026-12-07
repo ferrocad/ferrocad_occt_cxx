@@ -47,5 +47,8 @@ mod inner {
             visible: bool,
             in_3d: bool,
         ) -> UniquePtr<TopoDS_Shape>;
+
+        // The checked `Perform`; a `Standard_Failure` arrives as `Result::Err`.
+        pub fn HLRAppli_ReflectLines_perform(op: Pin<&mut HLRAppli_ReflectLines>) -> Result<()>;
     }
 }

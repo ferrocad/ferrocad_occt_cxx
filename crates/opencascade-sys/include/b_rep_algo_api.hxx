@@ -4,6 +4,7 @@
 #include <BRepAlgoAPI_Defeaturing.hxx>
 #include <BRepAlgoAPI_Fuse.hxx>
 #include <BRepAlgoAPI_Section.hxx>
+#include <Message_ProgressRange.hxx>
 #include <Standard_Failure.hxx>
 #include <TopoDS_Shape.hxx>
 #include <bindings_common.hxx>
@@ -80,4 +81,28 @@ inline void BRepAlgoAPI_BuilderAlgo_Build(BRepAlgoAPI_BuilderAlgo &op) {
   } catch (const Standard_Failure &e) {
     b_rep_algo_api_rethrow(e);
   }
+}
+
+// --- fallible `Build` -------------------------------------------------------
+// `Fuse`/`Cut`/`Common`/`Section` declare `Build` directly, so their raw
+// bindings are `noexcept`. These twins deliver a `Standard_Failure` as
+// `Result::Err` instead.
+inline void BRepAlgoAPI_Cut_build(BRepAlgoAPI_Cut &op,
+                                  const Message_ProgressRange &progress) {
+  occt_guarded([&] { op.Build(progress); });
+}
+
+inline void BRepAlgoAPI_Fuse_build(BRepAlgoAPI_Fuse &op,
+                                   const Message_ProgressRange &progress) {
+  occt_guarded([&] { op.Build(progress); });
+}
+
+inline void BRepAlgoAPI_Common_build(BRepAlgoAPI_Common &op,
+                                     const Message_ProgressRange &progress) {
+  occt_guarded([&] { op.Build(progress); });
+}
+
+inline void BRepAlgoAPI_Section_build(BRepAlgoAPI_Section &op,
+                                      const Message_ProgressRange &progress) {
+  occt_guarded([&] { op.Build(progress); });
 }

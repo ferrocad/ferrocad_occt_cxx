@@ -143,3 +143,9 @@ inline double Geom2dAPI_ProjectPointOnCurve_Parameter(
     return 0.0;
   }
 }
+
+// `Perform` interpolates the loaded points and can raise `Standard_Failure` for
+// a degenerate point set; deliver it as `Result::Err`.
+inline void GeomAPI_Interpolate_perform(GeomAPI_Interpolate &op) {
+  occt_guarded([&] { op.Perform(); });
+}
