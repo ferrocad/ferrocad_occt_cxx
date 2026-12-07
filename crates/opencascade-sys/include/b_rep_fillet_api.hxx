@@ -110,6 +110,14 @@ inline void BRepFilletAPI_MakeFillet_add_edge_checked(BRepFilletAPI_MakeFillet& 
     b_rep_fillet_internal::guarded([&] { op.Add(radius, edge); });
 }
 
+inline void BRepFilletAPI_MakeFillet_add_edge_two_radius_checked(BRepFilletAPI_MakeFillet& op,
+                                                                 Standard_Real radius1,
+                                                                 Standard_Real radius2,
+                                                                 const TopoDS_Edge& edge)
+{
+    b_rep_fillet_internal::guarded([&] { op.Add(radius1, radius2, edge); });
+}
+
 inline void BRepFilletAPI_MakeChamfer_add_edge_checked(BRepFilletAPI_MakeChamfer& op,
                                                        Standard_Real distance,
                                                        const TopoDS_Edge& edge)
