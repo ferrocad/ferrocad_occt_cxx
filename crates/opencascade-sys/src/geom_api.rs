@@ -37,6 +37,14 @@ mod inner {
             periodic: bool,
             tolerance: f64,
         ) -> UniquePtr<GeomAPI_Interpolate>;
+        // Checked constructor: the class validates its point set and raises for
+        // coincident points, so the raw form would abort through `noexcept`.
+        #[cxx_name = "construct_unique_checked"]
+        pub fn GeomAPI_Interpolate_new_checked(
+            points: &Handle_TColgp_HArray1OfPnt,
+            periodic: bool,
+            tolerance: f64,
+        ) -> Result<UniquePtr<GeomAPI_Interpolate>>;
         pub fn Load(
             self: Pin<&mut GeomAPI_Interpolate>,
             initial_tangent: &gp_Vec,
@@ -44,6 +52,8 @@ mod inner {
             scale: bool,
         );
         pub fn Perform(self: Pin<&mut GeomAPI_Interpolate>);
+        // The checked `Perform`: a `Standard_Failure` arrives as `Result::Err`.
+        pub fn GeomAPI_Interpolate_perform(op: Pin<&mut GeomAPI_Interpolate>) -> Result<()>;
         pub fn GeomAPI_Interpolate_Curve(
             interpolate: &GeomAPI_Interpolate,
         ) -> UniquePtr<Handle_Geom_BSplineCurve>;

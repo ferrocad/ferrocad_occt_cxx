@@ -24,6 +24,24 @@ mod inner {
         pub fn BRepAlgoAPI_BuilderAlgo_Build(
             op: Pin<&mut BRepAlgoAPI_BuilderAlgo>,
         ) -> Result<()>;
+        // `Fuse`/`Cut`/`Common`/`Section` `Build` twins that deliver a
+        // `Standard_Failure` as `Result::Err`.
+        pub fn BRepAlgoAPI_Cut_build(
+            op: Pin<&mut BRepAlgoAPI_Cut>,
+            progress: &Message_ProgressRange,
+        ) -> Result<()>;
+        pub fn BRepAlgoAPI_Fuse_build(
+            op: Pin<&mut BRepAlgoAPI_Fuse>,
+            progress: &Message_ProgressRange,
+        ) -> Result<()>;
+        pub fn BRepAlgoAPI_Common_build(
+            op: Pin<&mut BRepAlgoAPI_Common>,
+            progress: &Message_ProgressRange,
+        ) -> Result<()>;
+        pub fn BRepAlgoAPI_Section_build(
+            op: Pin<&mut BRepAlgoAPI_Section>,
+            progress: &Message_ProgressRange,
+        ) -> Result<()>;
         pub fn IsDone(self: &BRepAlgoAPI_BuilderAlgo) -> bool;
         pub fn Shape(self: Pin<&mut BRepAlgoAPI_BuilderAlgo>) -> &TopoDS_Shape;
         pub fn Modified<'a>(

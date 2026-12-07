@@ -10,6 +10,7 @@
 #include <BRepOffsetAPI_ThruSections.hxx>
 #include <GeomAbs_JoinType.hxx>
 #include <Law_Function.hxx>
+#include <Message_ProgressRange.hxx>
 #include <Standard_Failure.hxx>
 #include <TopTools_ListOfShape.hxx>
 #include <TopoDS.hxx>
@@ -54,4 +55,39 @@ inline std::unique_ptr<BRepOffsetAPI_MakeEvolved> BRepOffsetAPI_MakeEvolved_new(
     bool axe_prof, bool solid, bool prof_on_spine, double tolerance) {
   return std::unique_ptr<BRepOffsetAPI_MakeEvolved>(new BRepOffsetAPI_MakeEvolved(
       spine, TopoDS::Wire(profile), join, axe_prof, solid, prof_on_spine, tolerance));
+}
+
+// --- fallible perform/build -------------------------------------------------
+// `Perform`, `Build` and `MakeThickSolidByJoin` can raise `Standard_Failure`;
+// deliver it through cxx's `Result` shim instead of terminating.
+inline void BRepOffsetAPI_MakeOffset_perform(BRepOffsetAPI_MakeOffset &op, double offset,
+                                             double alt) {
+  occt_guarded([&] { op.Perform(offset, alt); });
+}
+
+inline void BRepOffsetAPI_MakeOffset_build(BRepOffsetAPI_MakeOffset &op,
+                                           const Message_ProgressRange &progress) {
+  occt_guarded([&] { op.Build(progress); });
+}
+
+inline void BRepOffsetAPI_MakePipeShell_build(BRepOffsetAPI_MakePipeShell &op,
+                                              const Message_ProgressRange &progress) {
+  occt_guarded([&] { op.Build(progress); });
+}
+
+inline void BRepOffsetAPI_ThruSections_build(BRepOffsetAPI_ThruSections &op,
+                                             const Message_ProgressRange &progress) {
+  occt_guarded([&] { op.Build(progress); });
+}
+
+inline void BRepOffsetAPI_MakeThickSolid_make_thick_solid_by_join(
+    BRepOffsetAPI_MakeThickSolid &op, const TopoDS_Shape &shape,
+    const TopTools_ListOfShape &closing_faces, double offset, double tolerance,
+    BRepOffset_Mode mode, bool intersection, bool self_intersection,
+    GeomAbs_JoinType join, bool remove_intersecting_edges,
+    const Message_ProgressRange &progress) {
+  occt_guarded([&] {
+    op.MakeThickSolidByJoin(shape, closing_faces, offset, tolerance, mode, intersection,
+                            self_intersection, join, remove_intersecting_edges, progress);
+  });
 }

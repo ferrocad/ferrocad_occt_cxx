@@ -23,3 +23,9 @@ hlr_get_compound_of_3d_edges(const HLRAppli_ReflectLines &reflect,
   return std::unique_ptr<TopoDS_Shape>(
       new TopoDS_Shape(reflect.GetCompoundOf3dEdges(type, visible, in_3d)));
 }
+
+// `Perform` computes the hidden-line projection and can raise; deliver it as
+// `Result::Err` instead of aborting.
+inline void HLRAppli_ReflectLines_perform(HLRAppli_ReflectLines &op) {
+  occt_guarded([&] { op.Perform(); });
+}

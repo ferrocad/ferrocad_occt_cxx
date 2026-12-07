@@ -157,5 +157,37 @@ mod inner {
         ) -> UniquePtr<BRepOffsetAPI_MakeEvolved>;
         pub fn Shape(self: Pin<&mut BRepOffsetAPI_MakeEvolved>) -> &TopoDS_Shape;
         pub fn IsDone(self: &BRepOffsetAPI_MakeEvolved) -> bool;
+
+        // Checked twins for the throwing `Perform`/`Build`/`MakeThickSolidByJoin`.
+        pub fn BRepOffsetAPI_MakeOffset_perform(
+            op: Pin<&mut BRepOffsetAPI_MakeOffset>,
+            offset: f64,
+            alt: f64,
+        ) -> Result<()>;
+        pub fn BRepOffsetAPI_MakeOffset_build(
+            op: Pin<&mut BRepOffsetAPI_MakeOffset>,
+            progress: &Message_ProgressRange,
+        ) -> Result<()>;
+        pub fn BRepOffsetAPI_MakePipeShell_build(
+            op: Pin<&mut BRepOffsetAPI_MakePipeShell>,
+            progress: &Message_ProgressRange,
+        ) -> Result<()>;
+        pub fn BRepOffsetAPI_ThruSections_build(
+            op: Pin<&mut BRepOffsetAPI_ThruSections>,
+            progress: &Message_ProgressRange,
+        ) -> Result<()>;
+        pub fn BRepOffsetAPI_MakeThickSolid_make_thick_solid_by_join(
+            op: Pin<&mut BRepOffsetAPI_MakeThickSolid>,
+            shape: &TopoDS_Shape,
+            closing_faces: &TopTools_ListOfShape,
+            offset: f64,
+            tolerance: f64,
+            mode: BRepOffset_Mode,
+            intersection: bool,
+            self_intersection: bool,
+            join: GeomAbs_JoinType,
+            remove_intersecting_edges: bool,
+            progress: &Message_ProgressRange,
+        ) -> Result<()>;
     }
 }
