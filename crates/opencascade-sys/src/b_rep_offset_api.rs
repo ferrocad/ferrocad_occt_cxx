@@ -189,5 +189,53 @@ mod inner {
             remove_intersecting_edges: bool,
             progress: &Message_ProgressRange,
         ) -> Result<()>;
+
+        // Checked builders that perform and validate in one call: `Result::Err`
+        // covers a raise, a not-done build and a done build with a null
+        // `Shape()` (an offset that collapses every shell is one case), so the
+        // caller never inspects a split `(IsDone, Shape)` state.
+        pub fn BRepOffsetAPI_MakeOffset_perform_shape(
+            op: Pin<&mut BRepOffsetAPI_MakeOffset>,
+            offset: f64,
+            alt: f64,
+        ) -> Result<UniquePtr<TopoDS_Shape>>;
+        pub fn BRepOffsetAPI_ThruSections_build_shape(
+            op: Pin<&mut BRepOffsetAPI_ThruSections>,
+            progress: &Message_ProgressRange,
+        ) -> Result<UniquePtr<TopoDS_Shape>>;
+        #[allow(clippy::too_many_arguments)]
+        pub fn BRepOffsetAPI_MakeThickSolid_make_thick_solid_by_join_shape(
+            op: Pin<&mut BRepOffsetAPI_MakeThickSolid>,
+            shape: &TopoDS_Shape,
+            closing_faces: &TopTools_ListOfShape,
+            offset: f64,
+            tolerance: f64,
+            mode: BRepOffset_Mode,
+            intersection: bool,
+            self_intersection: bool,
+            join: GeomAbs_JoinType,
+            remove_intersecting_edges: bool,
+            progress: &Message_ProgressRange,
+        ) -> Result<UniquePtr<TopoDS_Shape>>;
+        #[allow(clippy::too_many_arguments)]
+        pub fn BRepOffsetAPI_MakeOffsetShape_perform_by_join_shape(
+            op: Pin<&mut BRepOffsetAPI_MakeOffsetShape>,
+            source: &TopoDS_Shape,
+            offset: f64,
+            tolerance: f64,
+            mode: BRepOffset_Mode,
+            intersection: bool,
+            self_intersection: bool,
+            join: GeomAbs_JoinType,
+        ) -> Result<UniquePtr<TopoDS_Shape>>;
+        pub fn BRepOffsetAPI_MakePipeShell_shape(
+            op: Pin<&mut BRepOffsetAPI_MakePipeShell>,
+        ) -> Result<UniquePtr<TopoDS_Shape>>;
+        pub fn BRepOffsetAPI_MakePipeShell_make_solid(
+            op: Pin<&mut BRepOffsetAPI_MakePipeShell>,
+        ) -> Result<bool>;
+        pub fn BRepOffsetAPI_MakeEvolved_shape(
+            op: Pin<&mut BRepOffsetAPI_MakeEvolved>,
+        ) -> Result<UniquePtr<TopoDS_Shape>>;
     }
 }

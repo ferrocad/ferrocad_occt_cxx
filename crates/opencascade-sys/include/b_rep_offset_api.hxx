@@ -60,6 +60,84 @@ inline std::unique_ptr<BRepOffsetAPI_MakeEvolved> BRepOffsetAPI_MakeEvolved_new(
 // --- fallible perform/build -------------------------------------------------
 // `Perform`, `Build` and `MakeThickSolidByJoin` can raise `Standard_Failure`;
 // deliver it through cxx's `Result` shim instead of terminating.
+
+// Validate the result of a completed offset-family operation. `Build()`,
+// `Perform()` and `MakeThickSolidByJoin()` can report success while `Shape()`
+// is null (an offset that collapses every shell is one case), and a null
+// result faults in `ShapeType()` downstream. `IsDone()` is checked first so a
+// failed build is reported as such rather than as a null shape.
+template <typename Op>
+inline std::unique_ptr<TopoDS_Shape> offset_result_shape(Op &op) {
+  if (!op.IsDone()) {
+    throw std::runtime_error("the offset operation did not finish");
+  }
+  std::unique_ptr<TopoDS_Shape> shape;
+  occt_guarded([&] { shape = std::make_unique<TopoDS_Shape>(op.Shape()); });
+  if (shape->IsNull()) {
+    throw std::runtime_error("the offset operation produced a null shape");
+  }
+  return shape;
+}
+
+// Perform and validate in one call, so a caller cannot skip the guard between
+// `IsDone()` and `Shape()`.
+inline std::unique_ptr<TopoDS_Shape>
+BRepOffsetAPI_MakeOffset_perform_shape(BRepOffsetAPI_MakeOffset &op, double offset, double alt) {
+  occt_guarded([&] { op.Perform(offset, alt); });
+  return offset_result_shape(op);
+}
+
+inline std::unique_ptr<TopoDS_Shape> BRepOffsetAPI_ThruSections_build_shape(
+    BRepOffsetAPI_ThruSections &op, const Message_ProgressRange &progress) {
+  occt_guarded([&] { op.Build(progress); });
+  return offset_result_shape(op);
+}
+
+inline std::unique_ptr<TopoDS_Shape>
+BRepOffsetAPI_MakeThickSolid_make_thick_solid_by_join_shape(
+    BRepOffsetAPI_MakeThickSolid &op, const TopoDS_Shape &shape,
+    const TopTools_ListOfShape &closing_faces, double offset, double tolerance,
+    BRepOffset_Mode mode, bool intersection, bool self_intersection,
+    GeomAbs_JoinType join, bool remove_intersecting_edges,
+    const Message_ProgressRange &progress) {
+  occt_guarded([&] {
+    op.MakeThickSolidByJoin(shape, closing_faces, offset, tolerance, mode, intersection,
+                            self_intersection, join, remove_intersecting_edges, progress);
+  });
+  return offset_result_shape(op);
+}
+
+inline std::unique_ptr<TopoDS_Shape>
+BRepOffsetAPI_MakeOffsetShape_perform_by_join_shape(
+    BRepOffsetAPI_MakeOffsetShape &op, const TopoDS_Shape &source, double offset,
+    double tolerance, BRepOffset_Mode mode, bool intersection, bool self_intersection,
+    GeomAbs_JoinType join) {
+  occt_guarded([&] {
+    op.PerformByJoin(source, offset, tolerance, mode, intersection, self_intersection, join);
+  });
+  return offset_result_shape(op);
+}
+
+// `MakePipeShell` is built first (the caller may then call `MakeSolid`), so the
+// shape is validated separately rather than after `Build()`.
+inline std::unique_ptr<TopoDS_Shape>
+BRepOffsetAPI_MakePipeShell_shape(BRepOffsetAPI_MakePipeShell &op) {
+  return offset_result_shape(op);
+}
+
+// `MakeSolid()` raises `StdFail_NotDone` when the pipe was not built; deliver
+// that as `Err` instead of terminating.
+inline bool BRepOffsetAPI_MakePipeShell_make_solid(BRepOffsetAPI_MakePipeShell &op) {
+  bool ok = false;
+  occt_guarded([&] { ok = op.MakeSolid(); });
+  return ok;
+}
+
+// `MakeEvolved` performs in its constructor, so only the result is validated.
+inline std::unique_ptr<TopoDS_Shape>
+BRepOffsetAPI_MakeEvolved_shape(BRepOffsetAPI_MakeEvolved &op) {
+  return offset_result_shape(op);
+}
 inline void BRepOffsetAPI_MakeOffset_perform(BRepOffsetAPI_MakeOffset &op, double offset,
                                              double alt) {
   occt_guarded([&] { op.Perform(offset, alt); });

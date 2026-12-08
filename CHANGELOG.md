@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.5.1 (unreleased)
+
+**The offset-family builders return a validated shape.** `Build`, `Perform`,
+`MakeThickSolidByJoin` and `PerformByJoin` can raise `Standard_Failure`, and
+OCCT can report `IsDone()` with a **null** `Shape()` (an offset that collapses
+every shell). Callers had to pair `IsDone()` and `Shape().IsNull()` by hand and
+still risked a `ShapeType()` fault on the null they missed
+(ferrocad/ferrocad#82). Each operation now has one checked twin that performs
+under `occt_guarded`, requires `IsDone()` and rejects a null shape:
+
+- `BRepOffsetAPI_MakeOffset_perform_shape`
+- `BRepOffsetAPI_MakeOffsetShape_perform_by_join_shape`
+- `BRepOffsetAPI_MakeThickSolid_make_thick_solid_by_join_shape`
+- `BRepOffsetAPI_ThruSections_build_shape`
+- `BRepOffsetAPI_MakePipeShell_shape` and
+  `BRepOffsetAPI_MakePipeShell_make_solid` (the pipe is built first, then
+  optionally closed into a solid, so the shape is validated separately)
+- `BRepOffsetAPI_MakeEvolved_shape` (the constructor performs)
+- `tests/offsets.rs` pins a valid thick solid, a collapsed plate offset that
+  must be `Err` rather than a null, and a valid planar offset.
+
+Additive: the existing `_perform`/`_build` twins stay.
+
 ## v0.5.0 (unreleased)
 
 **The primitive builders are fallible.** `BRepPrimAPI_Make*` raises
