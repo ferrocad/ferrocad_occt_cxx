@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.5.0 (unreleased)
+
+**The primitive builders are fallible.** `BRepPrimAPI_Make*` raises
+`Standard_Failure` for degenerate input (negative box dimensions, a zero
+radius/height, a zero-length prism vector), which used to terminate through the
+`noexcept` cxx shim before `IsDone()` could report it
+(ferrocad/ferrocad#40, ferrocad/ferrocad#79).
+
+- `BRepPrimAPI_MakeBox_new`, `..._MakeCylinder_new`, `..._MakeSphere_new`,
+  `..._MakeCone_new`, `..._MakeRevol_new`, `..._MakePrism_new` and
+  `..._MakeTorus_new` now return `Result<UniquePtr<...>>` via the shared
+  `construct_unique_checked` helper.
+- `Shape()` is replaced by `BRepPrimAPI_Make*_shape`, which builds under the
+  guard, requires `IsDone()` and returns `Err` for a null shape. OCCT can report
+  a done build with a null `Shape()` (an on-axis revolve is one case), and the
+  null then faults in `ShapeType()` downstream.
+- `tests/primitives.rs` pins the degenerate cases and the checked build path.
+
+**Breaking:** the constructor return types changed and `Shape()` was renamed.
+
 ## v0.4.8 (unreleased)
 
 **The remaining build/perform entry points are fallible.** The same
