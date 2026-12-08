@@ -3,10 +3,12 @@ use opencascade_sys as ffi;
 #[test]
 fn it_can_access_mesh_triangulation() {
     let origin = opencascade_sys::gp::new_point(0., 0., 0.);
-    let mut cube = opencascade_sys::b_rep_prim_api::BRepPrimAPI_MakeBox_new(&origin, 10., 10., 10.);
+    let mut cube = opencascade_sys::b_rep_prim_api::BRepPrimAPI_MakeBox_new(&origin, 10., 10., 10.)
+        .expect("a box constructor");
+    let cube_shape = opencascade_sys::b_rep_prim_api::BRepPrimAPI_MakeBox_shape(cube.pin_mut())
+        .expect("a box shape");
 
-    let mut mesh =
-        opencascade_sys::b_rep_mesh::IncrementalMesh_new(cube.pin_mut().Shape(), 0.01, false, 0.5);
+    let mut mesh = opencascade_sys::b_rep_mesh::IncrementalMesh_new(&cube_shape, 0.01, false, 0.5);
 
     let mut triangle_corners = 0;
 

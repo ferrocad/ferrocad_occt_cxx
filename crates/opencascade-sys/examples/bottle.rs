@@ -72,14 +72,14 @@ pub fn main() {
         &prism_vec,
         false,
         true,
-    );
+    )
+    .expect("a prism constructor");
+    let body_shape =
+        ffi::b_rep_prim_api::BRepPrimAPI_MakePrism_shape(body.pin_mut()).expect("a prism shape");
 
-    let mut make_fillet =
-        ffi::b_rep_fillet_api::BRepFilletAPI_MakeFillet_new(body.pin_mut().Shape());
-    let mut edge_explorer = ffi::top_exp::TopExp_Explorer_new(
-        body.pin_mut().Shape(),
-        ffi::top_abs::TopAbs_ShapeEnum::TopAbs_EDGE,
-    );
+    let mut make_fillet = ffi::b_rep_fillet_api::BRepFilletAPI_MakeFillet_new(&body_shape);
+    let mut edge_explorer =
+        ffi::top_exp::TopExp_Explorer_new(&body_shape, ffi::top_abs::TopAbs_ShapeEnum::TopAbs_EDGE);
 
     while edge_explorer.More() {
         let edge = ffi::topo_ds::TopoDS::Edge(edge_explorer.Current());
@@ -101,10 +101,12 @@ pub fn main() {
         &neck_coord_system,
         neck_radius,
         neck_height,
-    );
-    let cylinder_shape = cylinder.pin_mut().Shape();
+    )
+    .expect("a cylinder constructor");
+    let cylinder_shape = ffi::b_rep_prim_api::BRepPrimAPI_MakeCylinder_shape(cylinder.pin_mut())
+        .expect("a cylinder shape");
 
-    let mut fuse_neck = ffi::b_rep_algo_api::BRepAlgoAPI_Fuse_new(body_shape, cylinder_shape);
+    let mut fuse_neck = ffi::b_rep_algo_api::BRepAlgoAPI_Fuse_new(body_shape, &cylinder_shape);
     let body_shape = fuse_neck.pin_mut().Shape();
 
     // Make the bottle hollow
