@@ -141,3 +141,40 @@ fn drafting_a_cylindrical_wall_tilts_it_through_the_checked_path() {
     assert!(after.Mass() < before.Mass(), "the draft narrows the cylinder");
     assert!(ffi::b_rep_check::BRepCheck_Analyzer_new(&drafted, true).IsValid());
 }
+
+#[test]
+fn a_loft_to_an_apex_adds_a_vertex() {
+    // Upstream `makeLoft` accepts a vertex as a section; `AddVertex` is the
+    // primitive that makes a cone-like apex possible.
+    let point = |x: f64, y: f64| ffi::gp::new_point(x, y, 0.0);
+    let (a, b, c) = (point(0.0, 0.0), point(10.0, 0.0), point(0.0, 10.0));
+    let mut wire = ffi::b_rep_builder_api::BRepBuilderAPI_MakeWire_new();
+    for (u, v) in [(&a, &b), (&b, &c), (&c, &a)] {
+        let mut edge = ffi::b_rep_builder_api::BRepBuilderAPI_MakeEdge_gp_Pnt_gp_Pnt(u, v);
+        wire.pin_mut().add_edge(edge.pin_mut().Edge());
+    }
+    assert!(wire.IsDone(), "a triangle wire");
+
+    let apex_point = ffi::gp::new_point(2.0, 3.0, 20.0);
+    let mut make_vertex = ffi::b_rep_builder_api::BRepBuilderAPI_MakeVertex_gp_Pnt(&apex_point);
+    let apex = ffi::topo_ds::TopoDS_Vertex_to_owned(make_vertex.pin_mut().Vertex());
+
+    let mut loft = ffi::b_rep_offset_api::BRepOffsetAPI_ThruSections_new(true);
+    loft.pin_mut().AddWire(wire.pin_mut().Wire());
+    loft.pin_mut().AddVertex(apex.as_ref().expect("the apex"));
+    let progress = ffi::message::Message_ProgressRange_new();
+    let shape = ffi::b_rep_offset_api::BRepOffsetAPI_ThruSections_build_shape(
+        loft.pin_mut(),
+        &progress,
+    )
+    .expect("a pyramid");
+
+    let mut props = ffi::g_prop::GProps_new();
+    ffi::b_rep_g_prop::BRepGProp::VolumeProperties(&shape, props.pin_mut(), false, false, false);
+    // base 50, height 20 => 50 * 20 / 3
+    assert!(
+        (props.Mass() - 1000.0 / 3.0).abs() < 1e-6,
+        "pyramid volume {}",
+        props.Mass()
+    );
+}

@@ -24,6 +24,7 @@ mod inner {
         type TopoDS_Shape = crate::topo_ds::TopoDS_Shape;
         type TopoDS_Face = crate::topo_ds::TopoDS_Face;
         type TopoDS_Wire = crate::topo_ds::TopoDS_Wire;
+        type TopoDS_Vertex = crate::topo_ds::TopoDS_Vertex;
         type gp_Dir = crate::gp::gp_Dir;
         type gp_Pln = crate::gp::gp_Pln;
         type GeomAbs_JoinType = crate::geom_abs::GeomAbs_JoinType;
@@ -122,6 +123,10 @@ mod inner {
             is_solid: bool,
         ) -> UniquePtr<BRepOffsetAPI_ThruSections>;
         pub fn AddWire(self: Pin<&mut BRepOffsetAPI_ThruSections>, wire: &TopoDS_Wire);
+        pub fn AddVertex(
+            self: Pin<&mut BRepOffsetAPI_ThruSections>,
+            vertex: &TopoDS_Vertex,
+        );
         pub fn CheckCompatibility(self: Pin<&mut BRepOffsetAPI_ThruSections>, check: bool);
         pub fn Shape(self: Pin<&mut BRepOffsetAPI_ThruSections>) -> &TopoDS_Shape;
         pub fn Build(self: Pin<&mut BRepOffsetAPI_ThruSections>, progress: &Message_ProgressRange);

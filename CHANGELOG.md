@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.5.5 (unreleased)
+
+**`BRepOffsetAPI_ThruSections::AddVertex` is bridged.** Upstream `makeLoft`
+accepts a vertex section, which is how a loft ends in an apex (a cone-like
+solid); the binding could only add wires. `tests/offsets.rs` lofts a triangle to
+a vertex and checks the pyramid volume.
+
 ## v0.5.4 (unreleased)
 
 **`BRepOffsetAPI_DraftAngle` is bridged.** A checked
