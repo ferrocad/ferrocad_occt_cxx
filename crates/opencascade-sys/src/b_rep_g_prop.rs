@@ -56,6 +56,23 @@ mod inner {
             only_closed: bool,
             skip_shared: bool,
         ) -> f64;
+        // The adaptive Gauss-Kronrod overload. `use_span` splits a B-spline
+        // face at its knots before integrating, which the `Eps` overload above
+        // does not do and which is what makes a swept B-spline solid come out
+        // right. `cg_flag`/`i_flag` add the centre of mass and the inertia;
+        // they are off by default because computing them is much slower.
+        #[Self = "BRepGProp"]
+        #[cxx_name = "VolumePropertiesGK"]
+        fn VolumePropertiesGKProps(
+            shape: &TopoDS_Shape,
+            props: Pin<&mut GProp_GProps>,
+            eps: f64,
+            only_closed: bool,
+            use_span: bool,
+            cg_flag: bool,
+            i_flag: bool,
+            skip_shared: bool,
+        ) -> f64;
 
         type BRepGProp_Face;
         #[cxx_name = "construct_unique"]

@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.5.3 (unreleased)
+
+**The Gauss-Kronrod volume overload is bridged.**
+`BRepGProp::VolumePropertiesGK` shares its C++ name across two overloads; the
+shape one is now bound as
+`VolumePropertiesGKProps(shape, props, eps, only_closed, use_span, cg_flag, i_flag, skip_shared) -> f64`.
+Its `use_span` flag splits a B-spline face at its knots before integrating.
+
+The v0.5.2 adaptive `Eps` overload is not enough on its own: its error
+estimator is driven by the mass and can report convergence while the value is
+still percent-level wrong on a swept B-spline solid. A wavy B-spline sheet
+extruded 3 mm has a true volume of exactly 189 (3 × the projected 7 × 9
+footprint); fixed order said 190.404, `VolumeProperties(…, Eps)` said 191.759
+while claiming a 1e-15 error, and `VolumePropertiesGK(…, use_span = true)` says
+189.0000000000. The same call is *faster* here than the adaptive one. Computing
+the centre of mass or inertia through GK (`cg_flag`/`i_flag`) is much slower, so
+callers that only need the volume should leave both false.
+
 ## v0.5.2 (unreleased)
 
 **The adaptive Gauss property overloads are bridged.** The fixed-order

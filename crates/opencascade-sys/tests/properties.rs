@@ -73,6 +73,30 @@ fn adaptive_integration_measures_a_near_tangent_bicylinder() {
 }
 
 #[test]
+fn gauss_kronrod_with_spans_measures_the_bicylinder_too() {
+    let shape = bicylinder(5.0, 4.99);
+    let shape = shape.as_ref().expect("the intersection");
+
+    let mut props = ffi::g_prop::GProps_new();
+    let error = ffi::b_rep_g_prop::BRepGProp::VolumePropertiesGKProps(
+        shape,
+        props.pin_mut(),
+        1e-6,
+        false,
+        true,
+        false,
+        false,
+        false,
+    );
+    assert!(error >= 0.0, "the integration converged: {error}");
+    assert!(
+        (props.Mass() - 664.660_880_726_467_4).abs() < 1e-6,
+        "expected 664.6608807264674, got {}",
+        props.Mass()
+    );
+}
+
+#[test]
 fn the_fixed_order_call_is_the_one_that_needs_the_adaptive_fix() {
     let shape = bicylinder(5.0, 4.99);
     let shape = shape.as_ref().expect("the intersection");
