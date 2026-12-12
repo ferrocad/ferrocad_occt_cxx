@@ -1,5 +1,8 @@
 #include <BRepAlgo_Image.hxx>
 #include <BRepBuilderAPI_TransitionMode.hxx>
+#include <BRepOffsetAPI_DraftAngle.hxx>
+#include <gp_Dir.hxx>
+#include <gp_Pln.hxx>
 #include <BRepOffsetAPI_MakeEvolved.hxx>
 #include <BRepOffset_MakeOffset.hxx>
 #include <BRepOffsetAPI_MakeOffset.hxx>
@@ -105,6 +108,22 @@ BRepOffsetAPI_MakeThickSolid_make_thick_solid_by_join_shape(
                             self_intersection, join, remove_intersecting_edges, progress);
   });
   return offset_result_shape(op);
+}
+
+// `DraftAngle` adds one face at a time and both `Add` and `Build` can raise
+// (a face that does not cross the neutral plane is the ordinary refusal). Do the
+// whole loop under the guard so the caller gets one `Result` shape.
+inline std::unique_ptr<TopoDS_Shape> BRepOffsetAPI_DraftAngle_build_shape(
+    const TopoDS_Shape &shape, const TopTools_ListOfShape &faces,
+    const gp_Dir &direction, double angle, const gp_Pln &neutral,
+    const Message_ProgressRange &progress) {
+  std::unique_ptr<BRepOffsetAPI_DraftAngle> op;
+  occt_guarded([&] { op = std::make_unique<BRepOffsetAPI_DraftAngle>(shape); });
+  for (TopTools_ListIteratorOfListOfShape it(faces); it.More(); it.Next()) {
+    occt_guarded([&] { op->Add(TopoDS::Face(it.Value()), direction, angle, neutral); });
+  }
+  occt_guarded([&] { op->Build(progress); });
+  return offset_result_shape(*op);
 }
 
 inline std::unique_ptr<TopoDS_Shape>

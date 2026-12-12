@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.5.4 (unreleased)
+
+**`BRepOffsetAPI_DraftAngle` is bridged.** A checked
+`BRepOffsetAPI_DraftAngle_build_shape(shape, faces, direction, angle, neutral, progress)`
+constructs the operator, adds each face, builds and validates the result under
+`occt_guarded`; `Add` and `Build` both raise for an ordinary refusal (a face that
+does not cross the neutral plane), and were otherwise unreachable through the
+`noexcept` shim. This is the general partial draft: tilt some side faces of an
+arbitrary body, not only a whole straight prism. `tests/offsets.rs` drafts a
+cylinder wall into a cone.
+
 ## v0.5.3 (unreleased)
 
 **The Gauss-Kronrod volume overload is bridged.**

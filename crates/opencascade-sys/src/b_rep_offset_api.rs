@@ -24,6 +24,8 @@ mod inner {
         type TopoDS_Shape = crate::topo_ds::TopoDS_Shape;
         type TopoDS_Face = crate::topo_ds::TopoDS_Face;
         type TopoDS_Wire = crate::topo_ds::TopoDS_Wire;
+        type gp_Dir = crate::gp::gp_Dir;
+        type gp_Pln = crate::gp::gp_Pln;
         type GeomAbs_JoinType = crate::geom_abs::GeomAbs_JoinType;
         type TopTools_ListOfShape = crate::top_tools::TopTools_ListOfShape;
         type Message_ProgressRange = crate::message::Message_ProgressRange;
@@ -236,6 +238,14 @@ mod inner {
         ) -> Result<bool>;
         pub fn BRepOffsetAPI_MakeEvolved_shape(
             op: Pin<&mut BRepOffsetAPI_MakeEvolved>,
+        ) -> Result<UniquePtr<TopoDS_Shape>>;
+        pub fn BRepOffsetAPI_DraftAngle_build_shape(
+            shape: &TopoDS_Shape,
+            faces: &TopTools_ListOfShape,
+            direction: &gp_Dir,
+            angle: f64,
+            neutral: &gp_Pln,
+            progress: &Message_ProgressRange,
         ) -> Result<UniquePtr<TopoDS_Shape>>;
     }
 }

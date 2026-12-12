@@ -88,3 +88,56 @@ fn a_valid_planar_offset_is_returned_through_the_checked_path() {
             .expect("an outward planar offset");
     assert!(!shape.IsNull(), "the checked twin yields a real shape");
 }
+
+#[test]
+fn drafting_a_cylindrical_wall_tilts_it_through_the_checked_path() {
+    // `BRepOffsetAPI_DraftAngle` adds one face at a time and both `Add` and
+    // `Build` can raise; the checked wrapper does the loop under the guard and
+    // validates the result. A cylinder wall drafted against the z = 0 plane
+    // becomes a cone, so the volume must drop.
+    let axis_origin = ffi::gp::new_point(0.0, 0.0, 0.0);
+    let axis_dir = ffi::gp::gp_Dir_new(0.0, 0.0, 1.0);
+    let axis = ffi::gp::gp_Ax2_new(&axis_origin, &axis_dir);
+    let mut cylinder =
+        ffi::b_rep_prim_api::BRepPrimAPI_MakeCylinder_new(&axis, 5.0, 10.0).expect("a cylinder");
+    let solid = ffi::b_rep_prim_api::BRepPrimAPI_MakeCylinder_shape(cylinder.pin_mut())
+        .expect("a cylinder shape");
+
+    let mut faces = ffi::top_exp::TopExp_Explorer_new(
+        &solid,
+        ffi::top_abs::TopAbs_ShapeEnum::TopAbs_FACE,
+    );
+    let mut wall = ffi::top_tools::new_list_of_shape();
+    let mut found = false;
+    while faces.More() {
+        let face = ffi::topo_ds::TopoDS::Face(faces.Current());
+        let surface = ffi::b_rep::BRep_Tool_Surface(face);
+        if let Some(surface) = surface.as_ref() {
+            if ffi::standard::type_name(ffi::geom::DynamicType(surface))
+                == "Geom_CylindricalSurface"
+            {
+                let _ = wall.pin_mut().Append(ffi::topo_ds::cast_face_to_shape(face));
+                found = true;
+                break;
+            }
+        }
+        faces.pin_mut().Next();
+    }
+    assert!(found, "the cylinder has a lateral face");
+
+    let origin = ffi::gp::new_point(0.0, 0.0, 0.0);
+    let neutral = ffi::gp::gp_Pln_new(&origin, &axis_dir);
+    let progress = ffi::message::Message_ProgressRange_new();
+    let drafted = ffi::b_rep_offset_api::BRepOffsetAPI_DraftAngle_build_shape(
+        &solid, &wall, &axis_dir, 0.1, &neutral, &progress,
+    )
+    .expect("a drafted cylinder");
+    assert!(!drafted.IsNull());
+
+    let mut before = ffi::g_prop::GProps_new();
+    ffi::b_rep_g_prop::BRepGProp::VolumeProperties(&solid, before.pin_mut(), false, false, false);
+    let mut after = ffi::g_prop::GProps_new();
+    ffi::b_rep_g_prop::BRepGProp::VolumeProperties(&drafted, after.pin_mut(), false, false, false);
+    assert!(after.Mass() < before.Mass(), "the draft narrows the cylinder");
+    assert!(ffi::b_rep_check::BRepCheck_Analyzer_new(&drafted, true).IsValid());
+}
