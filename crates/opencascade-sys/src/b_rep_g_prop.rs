@@ -26,6 +26,18 @@ mod inner {
             skip_shared: bool,
             use_triangulation: bool,
         );
+        // The adaptive Gauss overload, which shares the C++ name. Unlike the
+        // fixed-order call above it integrates a face's trimming boundary to the
+        // requested relative error, so a surface cut by a curve that turns
+        // sharply (two near-tangent cylinders, say) gets the right area.
+        #[Self = "BRepGProp"]
+        #[cxx_name = "SurfaceProperties"]
+        fn SurfacePropertiesEps(
+            shape: &TopoDS_Shape,
+            props: Pin<&mut GProp_GProps>,
+            eps: f64,
+            skip_shared: bool,
+        ) -> f64;
         #[Self = "BRepGProp"]
         fn VolumeProperties(
             shape: &TopoDS_Shape,
@@ -34,6 +46,16 @@ mod inner {
             skip_shared: bool,
             use_triangulation: bool,
         );
+        // The adaptive Gauss overload, returning the relative error it reached.
+        #[Self = "BRepGProp"]
+        #[cxx_name = "VolumeProperties"]
+        fn VolumePropertiesEps(
+            shape: &TopoDS_Shape,
+            props: Pin<&mut GProp_GProps>,
+            eps: f64,
+            only_closed: bool,
+            skip_shared: bool,
+        ) -> f64;
 
         type BRepGProp_Face;
         #[cxx_name = "construct_unique"]

@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.5.2 (unreleased)
+
+**The adaptive Gauss property overloads are bridged.** The fixed-order
+`SurfaceProperties`/`VolumeProperties` calls integrate each face's trimming
+boundary with one quadrature rule. When that boundary turns sharply the rule can
+be badly wrong even for a correct solid — two near-tangent cylinders are the
+classic case, where a common's volume came out ~4.5e-4 high. The two `Eps`
+overloads now have bindings, sharing the C++ name through `#[cxx_name]`:
+
+- `BRepGProp::SurfacePropertiesEps(shape, props, eps, skip_shared) -> f64`
+- `BRepGProp::VolumePropertiesEps(shape, props, eps, only_closed, skip_shared) -> f64`
+
+Each returns the relative error the adaptive integration reached. With
+`eps = 1e-5` the bicylinder's volume and area match closed form to ~1e-10
+relative, where the fixed-order call was out by ~1e-4. `tests/properties.rs`
+pins both results. Additive: the fixed-order bindings stay.
+
 ## v0.5.1 (unreleased)
 
 **The offset-family builders return a validated shape.** `Build`, `Perform`,
