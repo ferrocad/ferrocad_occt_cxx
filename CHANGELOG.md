@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.5.6 (unreleased)
+
+**Loft controls and status for `BRepOffsetAPI_ThruSections`.** The ruled
+constructor overload `BRepOffsetAPI_ThruSections_new_ruled(is_solid, ruled, pres3d)`
+is bridged alongside `SetSmoothing`, `SetMaxDegree`, `SetMutableInput`,
+`IsMutableInput` and `GetStatus` (`BRepFill_ThruSectionErrorStatus`). This lets
+the backend build ruled lofts, keep caller wires immutable, and report OCCT's
+own trim/section failure status instead of a generic not-done.
+
 ## v0.5.5 (unreleased)
 
 **`BRepOffsetAPI_ThruSections::AddVertex` is bridged.** Upstream `makeLoft`

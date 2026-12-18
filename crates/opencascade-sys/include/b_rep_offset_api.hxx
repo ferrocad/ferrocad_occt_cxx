@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <BRepAlgo_Image.hxx>
 #include <BRepBuilderAPI_TransitionMode.hxx>
 #include <BRepOffsetAPI_DraftAngle.hxx>
@@ -10,6 +11,7 @@
 #include <BRepOffsetAPI_MakePipe.hxx>
 #include <BRepOffsetAPI_MakePipeShell.hxx>
 #include <BRepOffsetAPI_MakeThickSolid.hxx>
+#include <BRepFill_ThruSectionErrorStatus.hxx>
 #include <BRepOffsetAPI_ThruSections.hxx>
 #include <GeomAbs_JoinType.hxx>
 #include <Law_Function.hxx>
@@ -95,6 +97,12 @@ inline std::unique_ptr<TopoDS_Shape> BRepOffsetAPI_ThruSections_build_shape(
     BRepOffsetAPI_ThruSections &op, const Message_ProgressRange &progress) {
   occt_guarded([&] { op.Build(progress); });
   return offset_result_shape(op);
+}
+
+// `BRepFill_ThruSectionErrorStatus` is an unscoped C++ enum, which cxx cannot
+// share directly; expose its integer value and map it at the Rust seam.
+inline std::int32_t BRepOffsetAPI_ThruSections_status(const BRepOffsetAPI_ThruSections &op) {
+  return static_cast<std::int32_t>(op.GetStatus());
 }
 
 inline std::unique_ptr<TopoDS_Shape>

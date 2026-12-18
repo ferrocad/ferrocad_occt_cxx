@@ -142,6 +142,52 @@ fn drafting_a_cylindrical_wall_tilts_it_through_the_checked_path() {
     assert!(ffi::b_rep_check::BRepCheck_Analyzer_new(&drafted, true).IsValid());
 }
 
+fn square_wire_at_z(z: f64) -> cxx::UniquePtr<ffi::topo_ds::TopoDS_Wire> {
+    let corners = [
+        ffi::gp::new_point(0.0, 0.0, z),
+        ffi::gp::new_point(10.0, 0.0, z),
+        ffi::gp::new_point(10.0, 10.0, z),
+        ffi::gp::new_point(0.0, 10.0, z),
+    ];
+    let mut wire = ffi::b_rep_builder_api::BRepBuilderAPI_MakeWire_new();
+    for index in 0..4 {
+        let (u, v) = (&corners[index], &corners[(index + 1) % 4]);
+        let mut edge = ffi::b_rep_builder_api::BRepBuilderAPI_MakeEdge_gp_Pnt_gp_Pnt(u, v);
+        wire.pin_mut().add_edge(edge.pin_mut().Edge());
+    }
+    assert!(wire.IsDone(), "a square wire");
+    ffi::topo_ds::TopoDS_Wire_to_owned(wire.pin_mut().Wire())
+}
+
+#[test]
+fn a_ruled_thru_sections_loft_reports_status_and_keeps_input_immutable() {
+    let start = square_wire_at_z(0.0);
+    let end = square_wire_at_z(10.0);
+
+    let mut loft = ffi::b_rep_offset_api::BRepOffsetAPI_ThruSections_new_ruled(true, true, 1e-6);
+    loft.pin_mut().SetMutableInput(false);
+    assert!(!loft.IsMutableInput(), "mutable input is disabled");
+    loft.pin_mut().CheckCompatibility(false);
+    loft.pin_mut().AddWire(&start);
+    loft.pin_mut().AddWire(&end);
+
+    let progress = ffi::message::Message_ProgressRange_new();
+    ffi::b_rep_offset_api::BRepOffsetAPI_ThruSections_build(loft.pin_mut(), &progress)
+        .expect("a ruled loft");
+    assert!(loft.IsDone(), "the loft is done");
+    assert_eq!(
+        ffi::b_rep_offset_api::BRepOffsetAPI_ThruSections_status(&loft),
+        0,
+        "the loft status is Done"
+    );
+
+    let shape = loft.pin_mut().Shape();
+    assert!(!shape.IsNull(), "the loft produced a shape");
+    let mut props = ffi::g_prop::GProps_new();
+    ffi::b_rep_g_prop::BRepGProp::VolumeProperties(shape, props.pin_mut(), false, false, false);
+    assert!((props.Mass() - 1000.0).abs() < 1e-6, "loft volume {}", props.Mass());
+}
+
 #[test]
 fn a_loft_to_an_apex_adds_a_vertex() {
     // Upstream `makeLoft` accepts a vertex as a section; `AddVertex` is the

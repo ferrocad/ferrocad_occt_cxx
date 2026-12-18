@@ -122,12 +122,28 @@ mod inner {
         pub fn BRepOffsetAPI_ThruSections_new(
             is_solid: bool,
         ) -> UniquePtr<BRepOffsetAPI_ThruSections>;
+        #[cxx_name = "construct_unique"]
+        pub fn BRepOffsetAPI_ThruSections_new_ruled(
+            is_solid: bool,
+            ruled: bool,
+            pres3d: f64,
+        ) -> UniquePtr<BRepOffsetAPI_ThruSections>;
         pub fn AddWire(self: Pin<&mut BRepOffsetAPI_ThruSections>, wire: &TopoDS_Wire);
         pub fn AddVertex(
             self: Pin<&mut BRepOffsetAPI_ThruSections>,
             vertex: &TopoDS_Vertex,
         );
         pub fn CheckCompatibility(self: Pin<&mut BRepOffsetAPI_ThruSections>, check: bool);
+        pub fn SetSmoothing(self: Pin<&mut BRepOffsetAPI_ThruSections>, use_smoothing: bool);
+        pub fn SetMaxDegree(self: Pin<&mut BRepOffsetAPI_ThruSections>, max_deg: i32);
+        pub fn SetMutableInput(
+            self: Pin<&mut BRepOffsetAPI_ThruSections>,
+            is_mutable_input: bool,
+        );
+        pub fn IsMutableInput(self: &BRepOffsetAPI_ThruSections) -> bool;
+        pub fn BRepOffsetAPI_ThruSections_status(
+            op: &BRepOffsetAPI_ThruSections,
+        ) -> i32;
         pub fn Shape(self: Pin<&mut BRepOffsetAPI_ThruSections>) -> &TopoDS_Shape;
         pub fn Build(self: Pin<&mut BRepOffsetAPI_ThruSections>, progress: &Message_ProgressRange);
         pub fn IsDone(self: &BRepOffsetAPI_ThruSections) -> bool;
